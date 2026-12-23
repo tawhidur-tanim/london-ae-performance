@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "Month.Year",
-              "nativeQueryRef": "Year",
-              "active": true
+              "nativeQueryRef": "Year"
             },
             {
               "field": {
