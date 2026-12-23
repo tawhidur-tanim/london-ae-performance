@@ -77,10 +77,10 @@ table 'A&E'
 				VAR FirstYear = CALCULATE ( MIN ( 'Month'[Year] ), ALL ( 'Month' ) )
 				VAR LastYear = CALCULATE ( MAX ( 'Month'[Year] ), ALL ( 'Month' ) )
 				VAR ThisTrust = TREATAS ( VALUES ( 'London Trust'[Trust Code] ), Trust[Trust Code] )
-				VAR Before = CALCULATE ( [Within Four Hours], ALL ( 'Month' ), 'Month'[Year] = FirstYear, 'Month'[April To November] = TRUE (), ALL ( Trust ), ThisTrust )
-				VAR After = CALCULATE ( [Within Four Hours], ALL ( 'Month' ), 'Month'[Year] = LastYear, 'Month'[April To November] = TRUE (), ALL ( Trust ), ThisTrust )
+				VAR FirstRate = CALCULATE ( [Within Four Hours], ALL ( 'Month' ), 'Month'[Year] = FirstYear, 'Month'[April To November] = TRUE (), ALL ( Trust ), ThisTrust )
+				VAR LastRate = CALCULATE ( [Within Four Hours], ALL ( 'Month' ), 'Month'[Year] = LastYear, 'Month'[April To November] = TRUE (), ALL ( Trust ), ThisTrust )
 				RETURN
-				    100 * ( After - Before )
+				    100 * ( LastRate - FirstRate )
 		formatString: +0.0;-0.0;0.0
 		displayFolder: London comparison
 
@@ -195,7 +195,7 @@ table 'A&E'
 		source =
 				let
 				    Source = Sql.Database(Server, "LondonAE"),
-				    View = Source{[Schema = "report", Item = "dashboard_month"]}[Data],
+				    View = Source{[Schema = "report", Item = "dashboard_trust_month"]}[Data],
 				    Renamed = Table.RenameColumns(View, {{"trust_code", "Trust Code"}, {"month_start", "Month Start"}, {"attendances", "Attendance Count"}, {"over_4h", "Over Four Hours"}, {"waits_over_12h", "Over 12 Hours"}, {"admissions_from_ae", "Admissions"}, {"centre", "Centre Line"}, {"lower_limit", "Lower Line"}, {"upper_limit", "Upper Line"}, {"reading", "Reading"}, {"london_rank", "London Rank"}, {"attendances_as_published", "Attendances As Published"}, {"over_4h_as_published", "Over Four Hours As Published"}})
 				in
 				    Renamed

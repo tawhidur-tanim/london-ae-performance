@@ -1,4 +1,4 @@
--- The views behind the web page and the Power BI report, so both show the same figures.
+-- The figures behind the web page and the Power BI report, so both show the same figures.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.dashboard_trust AS
@@ -19,10 +19,12 @@ SELECT month_start, month_name, financial_year,
 FROM dw.dim_month
 WHERE month_start <= (SELECT MAX(month_start) FROM report.like_for_like);
 GO
-CREATE OR ALTER VIEW report.dashboard_month AS
+-- Saved as a table, because working out the limits for every trust each time is slow.
+DROP TABLE IF EXISTS report.dashboard_trust_month;
 SELECT d.trust_code, l.month_start, l.attendances, l.over_4h, l.waits_over_12h, l.admissions_from_ae,
        c.centre, c.lower_limit, c.upper_limit, c.reading, r.london_rank,
        t.attendances AS attendances_as_published, t.over_4h AS over_4h_as_published
+INTO report.dashboard_trust_month
 FROM report.dashboard_trust d
 CROSS APPLY report.control_chart(d.trust_code, '2024-04-01', '2025-03-01') c
 JOIN report.like_for_like l ON l.group_code = d.trust_code AND l.month_start = c.month_start
@@ -43,7 +45,7 @@ BEGIN
                                CAST(100 - 100.0 * m.over_4h_as_published / m.attendances_as_published AS DECIMAL(7,4)) AS as_published,
                                m.centre, m.lower_limit, m.upper_limit, m.reading, m.london_rank,
                                CAST(100.0 * m.waits_over_12h / NULLIF(m.admissions_from_ae, 0) AS DECIMAL(7,4)) AS waits_12h_per_100
-                        FROM report.dashboard_month m WHERE m.trust_code = d.trust_code
+                        FROM report.dashboard_trust_month m WHERE m.trust_code = d.trust_code
                         ORDER BY m.month_start FOR JSON PATH
                     )) AS months,
                     JSON_QUERY((
@@ -51,7 +53,7 @@ BEGIN
                                CAST(100 - 100.0 * SUM(m.over_4h) / SUM(m.attendances) AS DECIMAL(7,4)) AS within_4h_pct,
                                SUM(m.waits_over_12h) AS waits_over_12h,
                                CAST(100.0 * SUM(m.waits_over_12h) / NULLIF(SUM(m.admissions_from_ae), 0) AS DECIMAL(7,4)) AS waits_12h_per_100
-                        FROM report.dashboard_month m
+                        FROM report.dashboard_trust_month m
                         JOIN report.dashboard_calendar c ON c.month_start = m.month_start AND c.is_april_to_november = 1
                         WHERE m.trust_code = d.trust_code
                         GROUP BY c.financial_year ORDER BY c.financial_year FOR JSON PATH
