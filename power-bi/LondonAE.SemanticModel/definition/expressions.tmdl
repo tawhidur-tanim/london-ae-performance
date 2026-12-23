@@ -1,0 +1,2 @@
+/// SQL Server that holds the LondonAE database. To change it: Transform data > Edit parameters.
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

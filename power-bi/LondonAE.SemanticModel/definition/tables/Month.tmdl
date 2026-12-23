@@ -1,0 +1,37 @@
+/// One row per month, April 2024 to November 2026.
+table Month
+	dataCategory: Time
+
+	column 'Month Start'
+		dataType: dateTime
+		isKey
+		formatString: mmm yy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Month Name'
+		dataType: string
+		sortByColumn: 'Month Start'
+		summarizeBy: none
+		sourceColumn: Month Name
+
+	column Year
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'April To November'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: April To November
+
+	partition Month = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "LondonAE"),
+				    View = Source{[Schema = "report", Item = "dashboard_calendar"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"month_start", "Month Start"}, {"month_name", "Month Name"}, {"financial_year", "Year"}, {"is_april_to_november", "April To November"}})
+				in
+				    Renamed

@@ -1,0 +1,7 @@
+relationship 'A&E to Month'
+	fromColumn: 'A&E'.'Month Start'
+	toColumn: Month.'Month Start'
+
+relationship 'A&E to Trust'
+	fromColumn: 'A&E'.'Trust Code'
+	toColumn: Trust.'Trust Code'

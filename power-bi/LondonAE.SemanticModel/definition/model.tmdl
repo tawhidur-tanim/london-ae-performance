@@ -1,0 +1,12 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Month
+ref table Trust
+ref table 'London Trust'
+ref table 'A&E'

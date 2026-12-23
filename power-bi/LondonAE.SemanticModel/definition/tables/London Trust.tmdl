@@ -1,0 +1,24 @@
+/// The same trusts again, not related to anything, so the London charts can show all 17 while one is chosen.
+table 'London Trust'
+
+	column 'Trust Code'
+		dataType: string
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Trust Code
+
+	column Trust
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Trust
+
+	partition 'London Trust' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "LondonAE"),
+				    View = Source{[Schema = "report", Item = "dashboard_trust"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"trust_code", "Trust Code"}, {"trust", "Trust"}})
+				in
+				    Renamed
