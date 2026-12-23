@@ -29,4 +29,4 @@ Source columns are from NHS England's monthly A&E provider file. The figures cov
 - `dw.fact_provider`: one row per file and trust, for figures not split by department.
 - `dw.dim_provider`: one row per version of a trust's name or region, with `valid_from` and `valid_to`.
 - `dw.load_file`: one row per file loaded or refused. `version` 1 is the first published file and 2 is the latest available.
-- `dw.provider_successor`: trusts that joined another trust, and when.
+- `dw.provider_successor`: trusts and centres whose patients are now counted under another trust, and when that started.

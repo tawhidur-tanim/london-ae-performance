@@ -111,5 +111,7 @@ SELECT YEAR(m) * 100 + MONTH(m), m, FORMAT(m, 'MMM yyyy', 'en-GB'),
 FROM (SELECT TOP (48) ROW_NUMBER() OVER (ORDER BY object_id) - 1 AS value FROM sys.all_objects) s
 CROSS APPLY (SELECT DATEADD(MONTH, s.value, CAST('2024-04-01' AS DATE))) d(m);
 
-INSERT dw.provider_successor VALUES ('RAP', 'RAL', '2025-01-01');  -- North Middlesex joined the Royal Free
+INSERT dw.provider_successor VALUES
+('RAP', 'RAL', '2025-01-01'),     -- North Middlesex joined the Royal Free
+('Y02147', 'RJ2', '2025-10-01');  -- Sidcup urgent care centre. It stops reporting as Lewisham and Greenwich gains the same number of patients
 GO
