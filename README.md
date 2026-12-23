@@ -23,10 +23,6 @@ The same charts and figures are on a [web page you can try](https://tawhidur-tan
 - Only one merger is recorded, because it is the one that affects this question. Other trusts may have merged too.
 - Published figures change. In 11 months where I had two versions of the file, 21 trust figures for attendances or four-hour waits were revised.
 
-## Data
-
-NHS England, [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/). Each row in a file is one trust's total for one month, so there is no patient data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-
 ## Run it
 
 You need SQL Server 2019 or later and `sqlcmd`. SQL Server must be able to read the project folder.
@@ -51,14 +47,12 @@ flowchart LR
     B -->|"checked against the file's own total"| C[dw tables]
     C --> D[report views]
     D --> E[Power BI report]
-    D --> F[docs/data.js]
-    F --> G[Web page]
 ```
 
 1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
 2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
 3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** The Power BI report reads the `report.dashboard_*` tables and views. `export-dashboard.ps1` writes the same figures to `docs/data.js`, and `docs/page.js` draws them on the web page with [Chart.js](https://www.chartjs.org).
+4. **Show.** The Power BI report reads the `report.dashboard_*` tables and views.
 
 ### Tables
 
@@ -97,3 +91,7 @@ The chart is an XmR chart. The centre line is the average of April 2024 to March
 `tests/check_warehouse.sql` stops with an error if a month is missing, a trust's history overlaps, the merger adjustment changes the overall totals, a figure worked out by hand doesn't match, or a deliberately broken file gets through.
 
 More detail is in the [data dictionary](docs/data-dictionary.md).
+
+## Data source
+
+NHS England, [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/). Each row in a file is one trust's total for one month, so there is no patient data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
