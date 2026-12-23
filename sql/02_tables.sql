@@ -1,7 +1,7 @@
 USE LondonAE;
 GO
-DROP TABLE IF EXISTS dw.fact_department, dw.fact_provider, dw.provider_successor, dw.dim_provider,
-                     dw.dim_department, dw.dim_month, dw.load_file;
+DROP TABLE IF EXISTS dw.fact_department, dw.fact_provider, dw.provider_successor, dw.load_file,
+                     dw.dim_provider, dw.dim_department, dw.dim_month;
 DROP TABLE IF EXISTS staging.monthly_file;
 GO
 -- One monthly file at a time, in the column order NHS England publishes.
