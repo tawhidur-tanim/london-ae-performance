@@ -1,22 +1,19 @@
 # London A&E performance
 
-Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database, a Chart.js web page and a Power BI report.
+Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This Power BI report answers that with 32 months of published NHS England figures from a SQL Server database.
 
-**[Open the web page](https://tawhidur-tanim.github.io/london-ae-performance/)**
+![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
 
-![Web page showing Royal Free London's four-hour and 12-hour waits](docs/page-top.png)
+![Power BI page comparing 17 London trusts](docs/power-bi-london.jpg)
 
-## What the page shows
+The same charts and figures are on a [web page you can try](https://tawhidur-tanim.github.io/london-ae-performance/), with no software needed.
+
+## What it shows
 
 - **Four-hour waits improved.** The top chart shows the share of patients who left A&E within four hours. The dashed lines are the range you would expect from normal variation. Blue months are better than that range or part of a long run above average. From April to November, the figure was 70.9% in 2024 and 80.3% in 2026.
 - **Long waits for a bed did not.** About 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted, in all three years.
+- **The Royal Free had London's biggest four-hour improvement,** out of 17 trusts with a major A&E. Its rate of 12-hour waits was still the fourth highest. Choosing another trust from the list shows its own charts.
 - **The published trend is misleading around January 2025.** The Royal Free appears to drop from 78.0% to 73.3%. That is the month North Middlesex joined the trust. With both counted throughout, it rose from 72.6% to 73.3%.
-
-The page also compares London's 17 trusts with a major A&E. The Royal Free had the biggest four-hour improvement, but its rate of 12-hour waits was the fourth highest. Choosing a trust from the list, or selecting its bar, shows its own charts.
-
-![Change in four-hour performance for 17 London trusts](docs/page-london.png)
-
-The page is [online here](https://tawhidur-tanim.github.io/london-ae-performance/). It also works offline: download the project and open `docs/index.html`.
 
 ## Limits
 
@@ -40,18 +37,10 @@ powershell -ExecutionPolicy Bypass -File run-all.ps1
 
 It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
-## Power BI report
+### Open the Power BI report
 
-`power-bi/LondonAE.pbip` shows the same charts and figures as the web page, on two pages. It reads the database directly.
-
-![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
-
-![Power BI page comparing 17 London trusts](docs/power-bi-london.jpg)
-
-To open it:
-
-1. Run the scripts above first.
-2. Open `LondonAE.pbip` in Power BI Desktop and choose **Refresh**. If it asks how to sign in, choose Windows. A local SQL Server without a trusted certificate also brings up a message about encryption.
+1. Open `power-bi/LondonAE.pbip` in Power BI Desktop and choose **Refresh**.
+2. If it asks how to sign in, choose Windows. A local SQL Server without a trusted certificate also brings up a message about encryption.
 3. For a server other than `localhost`, change the `Server` parameter under **Transform data > Edit parameters**.
 
 ## How it works
@@ -61,15 +50,15 @@ flowchart LR
     A[43 monthly CSV files] --> B[staging.monthly_file]
     B -->|"checked against the file's own total"| C[dw tables]
     C --> D[report views]
-    D --> E[docs/data.js]
-    E --> F[Web page]
-    D --> G[Power BI report]
+    D --> E[Power BI report]
+    D --> F[docs/data.js]
+    F --> G[Web page]
 ```
 
 1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
 2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
 3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. `docs/page.js` draws them with [Chart.js](https://www.chartjs.org). The Power BI report reads the same `report.dashboard_*` tables and views, so both show the same figures.
+4. **Show.** The Power BI report reads the `report.dashboard_*` tables and views. `export-dashboard.ps1` writes the same figures to `docs/data.js`, and `docs/page.js` draws them on the web page with [Chart.js](https://www.chartjs.org).
 
 ### Tables
 
