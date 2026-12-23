@@ -1,0 +1,8 @@
+IF DB_ID('LondonAE') IS NULL CREATE DATABASE LondonAE;
+GO
+USE LondonAE;
+GO
+IF SCHEMA_ID('staging') IS NULL EXEC ('CREATE SCHEMA staging');
+IF SCHEMA_ID('dw')      IS NULL EXEC ('CREATE SCHEMA dw');
+IF SCHEMA_ID('report')  IS NULL EXEC ('CREATE SCHEMA report');
+GO
