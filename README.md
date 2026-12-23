@@ -26,7 +26,7 @@ The data shows what changed, not why.
 
 ## Run it
 
-You need Docker.
+The SQL runs on SQL Server 2019 and 2022. You need Docker.
 
 ```bash
 echo 'MSSQL_SA_PASSWORD=<a strong password>' > .env
