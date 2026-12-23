@@ -1,6 +1,6 @@
 # London A&E performance
 
-Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database and a web page.
+Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database, a web page and a Power BI report.
 
 ![Web page showing Royal Free London's four-hour and 12-hour waits](docs/page-top.png)
 
@@ -38,6 +38,14 @@ powershell -ExecutionPolicy Bypass -File run-all.ps1
 
 It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
+## Power BI report
+
+`power-bi/LondonAE.pbip` shows the same charts and figures as the web page, on two pages. It reads the database directly.
+
+1. Run the scripts above first.
+2. Open `LondonAE.pbip` in Power BI Desktop and choose **Refresh**. If it asks how to sign in, choose Windows.
+3. For a server other than `localhost`, change the `Server` parameter under **Transform data > Edit parameters**.
+
 ## How it works
 
 ```mermaid
@@ -47,12 +55,13 @@ flowchart LR
     C --> D[report views]
     D --> E[docs/data.js]
     E --> F[Web page]
+    D --> G[Power BI report]
 ```
 
 1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
 2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
 3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. The page only draws them.
+4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. The page only draws them. The Power BI report reads the same `report.dashboard_*` views, so both show the same figures.
 
 ### Tables
 
@@ -77,6 +86,10 @@ erDiagram
 | `dw.dim_department` | department type | Major A&E, single specialty, or other |
 | `dw.load_file` | file loaded or refused | Which version of the figures it was, and why a file was refused |
 | `dw.provider_successor` | trust that joined another | The merger date. It is matched on trust code in the `report` views |
+
+### Power BI model
+
+One fact table (`A&E`, a row per trust and month) is related to two dimensions, `Month` and `Trust`. Filters run from the dimensions to the fact table. A second copy of the trust list, `London Trust`, has no relationship, so the London charts can show all 17 trusts while one is selected. Percentages are measures that divide totals, not averages of monthly percentages.
 
 ### Control limits
 
