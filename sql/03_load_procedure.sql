@@ -21,7 +21,7 @@ BEGIN
         SET org_code = UPPER(TRIM(org_code)), org_name = TRIM(org_name), parent_org = TRIM(parent_org),
             other_emergency_admissions = REPLACE(other_emergency_admissions, CHAR(13), '');
 
-        -- The file has to agree with itself before any of it is used.
+        -- Check the file against its own total row before loading it.
         WITH total AS (SELECT * FROM staging.monthly_file WHERE org_code = 'TOTAL'),
         trusts AS (
             SELECT COUNT(*) AS row_count, COUNT(DISTINCT org_code) AS codes, MIN(period) AS first_period, MAX(period) AS last_period,

@@ -1,5 +1,5 @@
--- Is the four-hour figure improving while patients still wait for a bed?
--- Compares the same months each year (April to November), so winter doesn't affect it.
+-- Four-hour figure and 12-hour waits for a bed, April to November each year.
+-- Uses the same months each year because winter is busier.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.yearly_waits AS

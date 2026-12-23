@@ -58,7 +58,7 @@ CREATE TABLE dw.dim_provider (
 );
 CREATE UNIQUE INDEX ux_provider_current ON dw.dim_provider (provider_code) WHERE valid_to = '9999-12-31';
 
--- Trusts that joined another trust. Typed in by hand from the trusts' own announcements.
+-- Trusts and centres now counted under another trust. Entered by hand.
 CREATE TABLE dw.provider_successor (
     provider_code   VARCHAR(10) NOT NULL CONSTRAINT pk_successor PRIMARY KEY,
     successor_code  VARCHAR(10) NOT NULL,

@@ -21,7 +21,7 @@ IF EXISTS (
 IF EXISTS (SELECT provider_code FROM dw.dim_provider GROUP BY provider_code HAVING SUM(is_current) <> 1)
     THROW 51003, 'A provider does not have exactly one current row.', 1;
 
--- Moving North Middlesex into the Royal Free must not change London's or England's totals.
+-- Counting North Middlesex and Sidcup under their new trusts must not change the monthly totals.
 IF EXISTS (
     SELECT 1
     FROM (SELECT month_key, SUM(attendances) a, SUM(over_4h) o, SUM(waits_over_12h) w FROM report.trust_month GROUP BY month_key) t
