@@ -6,8 +6,8 @@
 <title>Is Royal Free London's A&amp;E getting better?</title>
 <meta name="description" content="32 months of published NHS England A&E figures for London trusts, with control charts.">
 <style>
-:root { --page:#f5f6f8; --card:#fff; --text:#191919; --soft:#5c6066; --line:#dfe2e6; --blue:#257de0; --orange:#d9560f; --grey:#83888f; --head:#1f3864; color-scheme:light; }
-@media (prefers-color-scheme: dark) { :root { --page:#111315; --card:#1b1d20; --text:#efefef; --soft:#a6abb2; --line:#34383d; --blue:#4a9cf2; --orange:#f07a3a; --grey:#8d939b; --head:#a9c7f2; color-scheme:dark; } }
+:root { --page:#f5f6f8; --card:#fff; --text:#191919; --soft:#5c6066; --line:#dfe2e6; --blue:#257de0; --orange:#d9560f; --grey:#83888f; --pale:#c3cad3; --head:#1f3864; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --page:#111315; --card:#1b1d20; --text:#efefef; --soft:#a6abb2; --line:#34383d; --blue:#4a9cf2; --orange:#f07a3a; --grey:#8d939b; --pale:#4a5159; --head:#a9c7f2; color-scheme:dark; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--page); color:var(--text); font:16px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
 main { max-width:1120px; margin:0 auto; padding:28px 20px 48px; }
@@ -20,7 +20,6 @@ p { margin:0 0 10px; }
 .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:22px 0 14px; }
 select, button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-height:40px; max-width:100%; }
 button { cursor:pointer; }
-button[aria-pressed=true] { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); }
 :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; min-width:0; }
@@ -44,7 +43,7 @@ footer { margin-top:22px; }
 @media (max-width:760px) { .grid { grid-template-columns:minmax(0,1fr); } main { padding:20px 14px 36px; } }
 @media print {
   @page { size:A4; margin:10mm; }
-  :root { --page:#fff; --card:#fff; --text:#191919; --soft:#5c6066; --line:#dfe2e6; --blue:#257de0; --orange:#d9560f; --grey:#83888f; --head:#1f3864; }
+  :root { --page:#fff; --card:#fff; --text:#191919; --soft:#5c6066; --line:#dfe2e6; --blue:#257de0; --orange:#d9560f; --grey:#83888f; --pale:#c3cad3; --head:#1f3864; }
   body { font-size:13px; print-color-adjust:exact; -webkit-print-color-adjust:exact; } main { padding:0; max-width:none; zoom:.74; }
   .bar, #tip, .noprint { display:none; } .grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; } .card { padding:8px; break-inside:avoid; }
   th, td { padding:3px 6px; }
@@ -88,14 +87,16 @@ footer { margin-top:22px; }
       <div id="beds"></div>
     </section>
 
-    <section class="card wide">
-      <h2 id="t4"></h2>
-      <p class="soft">Hollow dot: April to November 2024. Solid dot: April to November 2026. Select a trust to see its charts.</p>
-      <div class="bar noprint" style="margin:8px 0">
-        <button type="button" data-measure="within_4h_pct" aria-pressed="true">Within four hours</button>
-        <button type="button" data-measure="waits_12h_per_100" aria-pressed="false">12-hour waits for a bed</button>
-      </div>
-      <div id="london"></div>
+    <section class="card">
+      <h2>Change in the four-hour figure</h2>
+      <p class="soft">Percentage points, April to November 2024 to the same months in 2026. Select a trust to see its charts.</p>
+      <div id="change"></div>
+    </section>
+
+    <section class="card">
+      <h2>12-hour waits for a bed across London</h2>
+      <p class="soft">For every 100 patients admitted, April to November 2026</p>
+      <div id="rates"></div>
     </section>
 
     <section class="card" id="merger">
@@ -140,14 +141,9 @@ const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 const monthName = m => MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const pct = v => v.toFixed(1) + '%';
 
-// "BARTS HEALTH NHS TRUST" becomes "Barts Health"
-function shortName(name) {
-  const words = name.replace(/ NHS (FOUNDATION )?TRUST$/, '').replace(/ UNIVERSITY HOSPITALS?$| HEALTHCARE$| HEALTH SERVICES$/, '').toLowerCase().split(' ');
-  return words.map((w, i) => (i && ['and', 'of', 'the'].includes(w)) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
-}
-const trusts = DATA.trusts.map(t => ({ ...t, short: shortName(t.name) })).sort((a, b) => a.short.localeCompare(b.short));
+const trusts = DATA.trusts;
 const royalFree = trusts.find(t => t.code === 'RAL');
-let current = royalFree, measure = 'within_4h_pct';
+let current = royalFree;
 
 const NS = 'http://www.w3.org/2000/svg';
 function el(parent, tag, attrs, text) {
@@ -197,34 +193,23 @@ function lineChart(box, rows, series, o) {
   hit.addEventListener('pointerleave', () => { guide.setAttribute('opacity', 0); hideTip(); });
 }
 
-function londonChart() {
-  const box = $('london'); box.replaceChildren();
-  const isFour = measure === 'within_4h_pct';
-  const rows = trusts.map(t => ({ t, a: t.april_to_november[0][measure], b: t.april_to_november.at(-1)[measure] })).sort((p, q) => isFour ? q.b - p.b : p.b - q.b);
-  const W = Math.max(280, box.clientWidth || 1000), rowH = 26, L = W < 560 ? 132 : 250, R = 52, H = rows.length * rowH + 26;
-  const min = isFour ? 60 : 0, max = isFour ? 90 : 60, step = W < 560 ? 15 : 10;
-  const x = v => L + (W - L - R) * (v - min) / (max - min);
+function barChart(box, value, format, color) {
+  box.replaceChildren();
+  const rows = trusts.map(t => ({ t, v: value(t) })).sort((a, b) => b.v - a.v);
+  const W = Math.max(280, box.clientWidth || 500), rowH = 24, L = W < 420 ? 150 : 200, R = 40, H = rows.length * rowH;
+  const min = Math.min(0, ...rows.map(r => r.v)), max = Math.max(...rows.map(r => r.v)), left = min < 0 ? 40 : 0;
+  const x = v => L + left + (W - L - R - left) * (v - min) / (max - min);
   const svg = el(box, 'svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'London trusts compared' });
-  for (let v = min; v <= max; v += step) {
-    el(svg, 'line', { x1: x(v), x2: x(v), y1: 0, y2: H - 22, stroke: 'var(--line)' });
-    el(svg, 'text', { x: x(v), y: H - 6, 'text-anchor': 'middle' }, v + (isFour ? '%' : ''));
-  }
   rows.forEach((r, i) => {
-    const y = i * rowH + 13, picked = r.t === current, better = isFour ? r.b > r.a : r.b < r.a;
-    const color = r.b === r.a ? 'var(--grey)' : better ? 'var(--blue)' : 'var(--orange)';
-    const g = el(svg, 'g', { tabindex: 0, role: 'button', style: 'cursor:pointer', 'aria-label': `${r.t.short}: ${r.a} to ${r.b}` });
-    el(g, 'rect', { x: 0, y: y - 12, width: W, height: rowH - 2, rx: 4, fill: picked ? 'var(--line)' : 'transparent', opacity: picked ? .6 : 1 });
-    const cut = W < 560 && r.t.short.length > 19 ? r.t.short.slice(0, 18).trim() + '…' : r.t.short;
-    el(g, 'text', { x: 6, y: y + 4, class: 'name' + (picked ? ' picked' : '') }, cut);
-    el(g, 'line', { x1: x(r.a), x2: x(r.b), y1: y, y2: y, stroke: color, 'stroke-width': 3 });
-    el(g, 'circle', { cx: x(r.a), cy: y, r: 4.5, fill: 'var(--card)', stroke: color, 'stroke-width': 2 });
-    el(g, 'circle', { cx: x(r.b), cy: y, r: 5.5, fill: color });
-    el(g, 'text', { x: W - 4, y: y + 4, 'text-anchor': 'end', class: 'name' + (picked ? ' picked' : '') }, isFour ? pct(r.b) : r.b.toFixed(1));
+    const y = i * rowH, picked = r.t === current, bold = picked ? ' picked' : '';
+    const g = el(svg, 'g', { tabindex: 0, role: 'button', style: 'cursor:pointer', 'aria-label': `${r.t.name}: ${format(r.v)}` });
+    el(g, 'rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' });
+    el(g, 'text', { x: 0, y: y + 16, class: 'name' + bold }, r.t.name);
+    el(g, 'rect', { x: Math.min(x(0), x(r.v)), y: y + 4, width: Math.max(1, Math.abs(x(r.v) - x(0))), height: rowH - 8, rx: 2, fill: picked ? color : 'var(--pale)' });
+    el(g, 'text', { x: x(r.v) + (r.v < 0 ? -5 : 5), y: y + 16, 'text-anchor': r.v < 0 ? 'end' : 'start', class: 'name' + bold }, format(r.v));
     const pick = () => { current = r.t; $('trust').value = r.t.code; draw(); };
     g.addEventListener('click', pick);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    g.addEventListener('pointermove', e => showTip([r.t.short, `2024/25: ${isFour ? pct(r.a) : r.a.toFixed(1)}`, `2026/27: ${isFour ? pct(r.b) : r.b.toFixed(1)}`], e.clientX, e.clientY));
-    g.addEventListener('pointerleave', hideTip);
   });
 }
 
@@ -237,36 +222,33 @@ function draw() {
   hideTip();
   const m = current.months, y = current.april_to_november, last = m.at(-1), first = m[0];
   const values = m.flatMap(r => [r.within_4h_pct, r.lower_limit, r.upper_limit]);
-  $('t1').textContent = `${current.short}: patients who left A&E within four hours`;
+  $('t1').textContent = `${current.name}: patients who left A&E within four hours`;
   const [kind, why] = last.reading.split(': ');
   $('s1').textContent = `${monthName(last.month)}: ${pct(last.within_4h_pct)}, ` + (why ? `${kind} than normal variation (${why}).` : 'within normal variation.');
   lineChart($('spc'), m, [{ key: 'within_4h_pct', color: 'var(--grey)', dot: r => r.reading.startsWith('better') ? 'var(--blue)' : r.reading.startsWith('worse') ? 'var(--orange)' : 'var(--grey)' }], {
     height: 300, width: 1050, unit: '%', step: 5, min: Math.floor((Math.min(...values) - 1) / 5) * 5, max: Math.ceil((Math.max(...values) + 1) / 5) * 5,
     lines: [{ v: first.centre }, { v: first.lower_limit, dash: true }, { v: first.upper_limit, dash: true }],
-    label: `Monthly four-hour performance for ${current.short}`,
+    label: `Monthly four-hour performance for ${current.name}`,
     tip: r => [`Within four hours: ${pct(r.within_4h_pct)}`, r.reading, `Rank in London: ${r.london_rank} of ${trusts.length}`]
   });
   const top = Math.max(...m.map(r => r.waits_12h_per_100 || 0));
   lineChart($('beds'), m, [{ key: 'waits_12h_per_100', color: 'var(--blue)' }], {
     height: 220, width: 500, step: top > 45 ? 20 : 10, min: 0, max: Math.ceil((top + 1) / (top > 45 ? 20 : 10)) * (top > 45 ? 20 : 10),
-    label: `Waits of 12 hours or more for a bed for ${current.short}`,
-    tip: r => [`${r.waits_12h_per_100} for every 100 admitted`]
+    label: `Waits of 12 hours or more for a bed for ${current.name}`,
+    tip: r => [`${r.waits_12h_per_100.toFixed(1)} for every 100 admitted`]
   });
-  fillTable($('years'), ['', ...y.map(r => r.year)], [
-    ['Attendances', ...y.map(r => r.attendances.toLocaleString('en-GB'))],
-    ['Within four hours', ...y.map(r => pct(r.within_4h_pct))],
-    ['12-hour waits for a bed', ...y.map(r => r.waits_over_12h.toLocaleString('en-GB'))],
-    ['For every 100 admitted', ...y.map(r => r.waits_12h_per_100.toFixed(1))]
-  ]);
+  fillTable($('years'), ['Year', 'Attendances', 'Within four hours', '12-hour waits', 'Per 100 admitted'],
+    y.map(r => [r.year, r.attendances.toLocaleString('en-GB'), pct(r.within_4h_pct), r.waits_over_12h.toLocaleString('en-GB'), r.waits_12h_per_100.toFixed(1)]));
   fillTable($('table'), ['Month', 'Within four hours', 'Reading', '12-hour waits per 100 admitted', 'London rank'],
-    m.map(r => [monthName(r.month), pct(r.within_4h_pct), r.reading, r.waits_12h_per_100, r.london_rank]));
+    m.map(r => [monthName(r.month), pct(r.within_4h_pct), r.reading, r.waits_12h_per_100.toFixed(1), r.london_rank]));
   $('merger').hidden = current !== royalFree;
   $('next').classList.toggle('wide', current !== royalFree);
   if (current === royalFree) lineChart($('merge'), m.slice(0, 15), [{ key: 'as_published', color: 'var(--orange)' }, { key: 'within_4h_pct', color: 'var(--blue)' }], {
     height: 200, width: 500, unit: '%', step: 5, min: 65, max: 80, label: 'Published and combined four-hour performance',
     tip: r => [`Both counted: ${pct(r.within_4h_pct)}`, `As published: ${pct(r.as_published)}`]
   });
-  londonChart();
+  barChart($('change'), change, v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1), 'var(--blue)');
+  barChart($('rates'), t => t.april_to_november.at(-1).waits_12h_per_100, v => v.toFixed(1), 'var(--orange)');
 }
 
 const rf = royalFree.april_to_november, dec = royalFree.months.find(r => r.month === '2024-12'), jan = royalFree.months.find(r => r.month === '2025-01');
@@ -278,17 +260,11 @@ const ordinal = n => ['', 'highest', 'second highest', 'third highest', 'fourth 
 $('lead').textContent = `From April to November, ${pct(rf[0].within_4h_pct)} of patients left within four hours in 2024 and ${pct(rf.at(-1).within_4h_pct)} in 2026` +
   (place(byChange, royalFree) === 1 ? `, the biggest rise of the ${trusts.length} London trusts with a major A&E.` : '.') +
   ` But for every 100 patients admitted, about ${Math.round(rf.at(-1).waits_12h_per_100)} still waited 12 hours or more for a bed, the ${ordinal(place(byWait, royalFree))} rate in London.`;
-$('t4').textContent = `How ${trusts.length} London trusts have changed`;
 $('m1').textContent = pct(dec.as_published); $('m2').textContent = pct(jan.as_published); $('m3').textContent = pct(dec.within_4h_pct); $('m4').textContent = pct(jan.within_4h_pct);
-trusts.forEach(t => $('trust').append(new Option(t.short, t.code)));
+trusts.forEach(t => $('trust').append(new Option(t.name, t.code)));
 $('trust').value = current.code;
 $('trust').addEventListener('change', e => { current = trusts.find(t => t.code === e.target.value); draw(); });
 $('reset').addEventListener('click', () => { current = royalFree; $('trust').value = 'RAL'; draw(); });
-document.querySelectorAll('[data-measure]').forEach(b => b.addEventListener('click', () => {
-  measure = b.dataset.measure;
-  document.querySelectorAll('[data-measure]').forEach(o => o.setAttribute('aria-pressed', o === b));
-  londonChart();
-}));
 let timer, width = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 150); } });
 draw();
