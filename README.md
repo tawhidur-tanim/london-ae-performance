@@ -1,27 +1,30 @@
 # London A&E performance
 
-Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This Power BI report answers that with 32 months of published NHS England figures from a SQL Server database.
+The Royal Free's four-hour A&E figures have been going up. This Power BI report checks whether that is a real improvement or just the normal ups and downs from month to month. It uses 32 months of published NHS England figures, stored in a SQL Server database.
 
 ![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
 
 ![Power BI page comparing 17 London trusts](docs/power-bi-london.jpg)
 
-The same charts and figures are on a [web page you can try](https://tawhidur-tanim.github.io/london-ae-performance/), with no software needed.
+You can also see the same charts on a [web page](https://tawhidur-tanim.github.io/london-ae-performance/) if you don't have Power BI.
 
 ## What it shows
 
-- **Four-hour waits improved.** The top chart shows the share of patients who left A&E within four hours. The dashed lines are the range you would expect from normal variation. Blue months are better than that range or part of a long run above average. From April to November, the figure was 70.9% in 2024 and 80.3% in 2026.
-- **Long waits for a bed did not.** About 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted, in all three years.
-- **The Royal Free had London's biggest four-hour improvement,** out of 17 trusts with a major A&E. Its rate of 12-hour waits was still the fourth highest. Choosing another trust from the list shows its own charts.
-- **The published trend is misleading around January 2025.** The Royal Free appears to drop from 78.0% to 73.3%. That is the month North Middlesex joined the trust. With both counted throughout, it rose from 72.6% to 73.3%.
+The improvement in four-hour waits looks real. Between April and November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%, the biggest rise of the 17 London trusts with a major A&E. In the top chart, the dashed lines mark how much the figure would normally move, and the blue months are the ones that did better than that or were part of a long run above average.
 
-## Limits
+Waiting for a bed is a different story. In all three years, about 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted. It is still the fourth highest rate of the 17 trusts.
 
-- The data shows what changed, not why.
-- Twelve months is a short period for setting the normal range, and it doesn't allow for winter. The yearly comparison uses the same months for that reason.
-- Some published zeros for 12-hour waits look like missing data: Croydon in June 2025, and Imperial from June 2025 to September 2026. They are kept as published.
-- Only one merger is recorded, because it is the one that affects this question. Other trusts may have merged too.
-- Published figures change. In 11 months where I had two versions of the file, 21 trust figures for attendances or four-hour waits were revised.
+January 2025 needs some care. The published figures make it look as if the Royal Free dropped from 78.0% to 73.3% that month, but that is when North Middlesex joined the trust. If you count both hospitals' figures all the way through, it went up slightly, from 72.6% to 73.3%.
+
+You can pick another trust from the list to see its charts.
+
+## What to be careful about
+
+The figures show what changed, but they can't say why. I set the normal range using only twelve months, which is short and doesn't allow for winter, so the yearly comparison uses the same months each year.
+
+Some of the published zeros for 12-hour waits look like missing data to me: Croydon in June 2025, and Imperial from June 2025 to September 2026. I left them as they were published. NHS England also goes back and corrects its figures. I had two versions of the file for 11 of the months, and 21 trust figures for attendances or four-hour waits had changed between them.
+
+North Middlesex is the only merger I adjusted for, because it affects the Royal Free directly. Other trusts may have merged too.
 
 ## Run it
 
@@ -49,10 +52,9 @@ flowchart LR
     D --> E[Power BI report]
 ```
 
-1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
-2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
-3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** The Power BI report reads the `report.dashboard_*` tables and views.
+Each monthly file goes into a staging table first. If it doesn't add up to its own total row, lists a trust twice or is for the wrong month, it is refused and only the log changes. Good files then go into the tables below, and loading the same file twice adds nothing.
+
+The views in the `report` schema work out the percentages, the normal range, the London ranking and the yearly comparison. They count North Middlesex under the Royal Free for the months before the merger. Power BI reads the ones with names starting `dashboard_`.
 
 ### Tables
 
@@ -80,18 +82,18 @@ erDiagram
 
 ### Power BI model
 
-One fact table (`A&E`, a row per trust and month) is related to two dimensions, `Month` and `Trust`. Filters run from the dimensions to the fact table. A second copy of the trust list, `London Trust`, has no relationship, so the London charts can show all 17 trusts while one is selected. Percentages are measures that divide totals, not averages of monthly percentages.
+The report has one main table, `A&E`, with a row for each trust and month. It is linked to `Month` and `Trust`, which do the filtering. There is a second list of trusts called `London Trust` that isn't linked to anything, so the London charts keep showing all 17 trusts when you pick one. The percentages are worked out from the totals, because averaging the monthly percentages would give small months too much weight.
 
-### Control limits
+### The normal range
 
-The chart is an XmR chart. The centre line is the average of April 2024 to March 2025. The limits are 2.66 times the average month-to-month change on either side of it. A month counts as a real change if it falls outside the limits, or if it is part of a run of seven or more months on one side of the centre.
+The dashed lines come from an XmR chart. The middle line is the average from April 2024 to March 2025, and the limits sit 2.66 times the average month-to-month change above and below it. I count a month as a real change if it falls outside those limits, or if it is in a run of seven or more months on the same side of the middle line.
 
 ### Checks
 
-`tests/check_warehouse.sql` stops with an error if a month is missing, a trust's history overlaps, the merger adjustment changes the overall totals, a figure worked out by hand doesn't match, or a deliberately broken file gets through.
+The script in `tests/check_warehouse.sql` stops with an error if something is wrong. It looks for missing months, trust histories that overlap, totals that change when the merger is adjusted for, and figures that don't match ones worked out by hand. It also tries to load a deliberately broken file to make sure it gets refused.
 
-More detail is in the [data dictionary](docs/data-dictionary.md).
+There is more detail in the [data dictionary](docs/data-dictionary.md).
 
 ## Data source
 
-NHS England, [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/). Each row in a file is one trust's total for one month, so there is no patient data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+All the figures come from NHS England's [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/) statistics. Each row is one trust's total for one month, so there is no patient data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
