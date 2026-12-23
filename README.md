@@ -1,28 +1,32 @@
 # London A&E performance
 
-Has the Royal Free's A&E performance really improved, or is it normal monthly variation? This loads 32 months of NHS England's published figures into a small SQL Server warehouse to find out.
+Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database and a web page.
 
-![Report](docs/report.png)
+![Web page showing Royal Free London's four-hour and 12-hour waits](docs/page-top.png)
 
-## Findings
+## What the page shows
 
-- **Four-hour waits improved by more than normal variation.** From April to November, 70.9% of patients left within four hours in 2024/25 and 80.3% in 2026/27.
-- **Long waits for a bed did not.** Waits of 12 hours or more after the decision to admit were 28.0 per 100 admissions from A&E in 2024/25 and 28.8 in 2026/27.
+- **Four-hour waits improved.** The top chart shows the share of patients who left A&E within four hours. The dashed lines are the range you would expect from normal variation. Blue months are better than that range or part of a long run above average. From April to November, the figure was 70.9% in 2024 and 80.3% in 2026.
+- **Long waits for a bed did not.** About 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted, in all three years.
 - **The published trend is misleading around January 2025.** The Royal Free appears to drop from 78.0% to 73.3%. That is the month North Middlesex joined the trust. With both counted throughout, it rose from 72.6% to 73.3%.
-- **The Royal Free improved the most in London, but long waits are still high.** Its four-hour figure rose more than any of the 17 London trusts with a major A&E. Its rate of 12-hour waits for a bed was the fourth highest.
-- **Published figures change.** In 11 months where I had two versions of the file, 21 trust figures for attendances or four-hour waits were revised. The Royal Free's September 2025 figure went up by 0.54 percentage points.
 
-The data shows what changed, not why.
+The page also compares London's 17 trusts with a major A&E. The Royal Free had the biggest four-hour improvement, but its rate of 12-hour waits was the fourth highest. Selecting a trust shows its own charts.
 
-## How it works
+![Change in four-hour performance for 17 London trusts](docs/page-london.png)
 
-1. `dw.load_month` loads one file. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month.
-2. Trust names and regions keep their history, so an old month still shows the name used then.
-3. North Middlesex is counted under the Royal Free for the months before the merger.
-4. The control limits (XmR) come from April 2024 to March 2025. Later months are compared with them. A run of seven months on one side of the average also counts as a change.
-5. `export-dashboard.ps1` writes the figures for the web page, so the page shows only what the database calculated.
+To open the page, download the project and open `docs/index.html` in a browser.
 
-[Web page](docs/index.html) · [Data dictionary](docs/data-dictionary.md) · [Excel report](royal-free-ae-report.xlsx)
+## Limits
+
+- The data shows what changed, not why.
+- Twelve months is a short period for setting the normal range, and it doesn't allow for winter. The yearly comparison uses the same months for that reason.
+- Some published zeros for 12-hour waits look like missing data: Croydon in June 2025, and Imperial from June 2025 to September 2026. They are kept as published.
+- Only one merger is recorded, because it is the one that affects this question. Other trusts may have merged too.
+- Published figures change. In 11 months where I had two versions of the file, 21 trust figures for attendances or four-hour waits were revised.
+
+## Data
+
+NHS England, [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/). Each row in a file is one trust's total for one month, so there is no patient data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 ## Run it
 
@@ -34,14 +38,52 @@ powershell -ExecutionPolicy Bypass -File run-all.ps1
 
 It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
-The last script checks the result and stops with an error if anything is wrong.
+## How it works
 
-## Limits
+```mermaid
+flowchart LR
+    A[43 monthly CSV files] --> B[staging.monthly_file]
+    B -->|"checked against the file's own total"| C[dw tables]
+    C --> D[report views]
+    D --> E[docs/data.js]
+    E --> F[Web page]
+```
 
-- Twelve months is a short baseline, and it doesn't allow for winter. The yearly comparison uses the same months for that reason.
-- Some published zeros for 12-hour waits look like missing data: Croydon in June 2025, and Imperial from June 2025 to September 2026. They are kept as published.
-- Only one merger is recorded, because it is the one that affects this question. Other trusts may have merged too.
+1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
+2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
+3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
+4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. The page only draws them.
 
-## Data
+### Tables
 
-NHS England, [A&E attendances and emergency admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+```mermaid
+erDiagram
+    dim_month ||--o{ load_file : "month_key"
+    load_file ||--o{ fact_department : "file_key"
+    load_file ||--o{ fact_provider : "file_key"
+    dim_month ||--o{ fact_department : "month_key"
+    dim_month ||--o{ fact_provider : "month_key"
+    dim_provider ||--o{ fact_department : "provider_key"
+    dim_provider ||--o{ fact_provider : "provider_key"
+    dim_department ||--o{ fact_department : "department_key"
+```
+
+| Table | One row for each | Holds |
+|---|---|---|
+| `dw.fact_department` | file, trust and department type | Attendances, waits over four hours, admissions from A&E |
+| `dw.fact_provider` | file and trust | Waits for a bed, which are only published for the whole trust |
+| `dw.dim_provider` | version of a trust's name or region | The dates each version applied, so an old month still shows the name used then |
+| `dw.dim_month` | month | Financial year and month name |
+| `dw.dim_department` | department type | Major A&E, single specialty, or other |
+| `dw.load_file` | file loaded or refused | Which version of the figures it was, and why a file was refused |
+| `dw.provider_successor` | trust that joined another | The merger date. It is matched on trust code in the `report` views |
+
+### Control limits
+
+The chart is an XmR chart. The centre line is the average of April 2024 to March 2025. The limits are 2.66 times the average month-to-month change on either side of it. A month counts as a real change if it falls outside the limits, or if it is part of a run of seven or more months on one side of the centre.
+
+### Checks
+
+`tests/check_warehouse.sql` stops with an error if a month is missing, a trust's history overlaps, the merger adjustment changes the overall totals, a figure worked out by hand doesn't match, or a deliberately broken file gets through.
+
+More detail is in the [data dictionary](docs/data-dictionary.md).
