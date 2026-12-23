@@ -26,28 +26,28 @@ table 'A&E'
 		formatString: 0.0%
 		displayFolder: Control chart
 
-	/// Bottom of the range expected from normal variation.
+	/// Bottom of the usual range.
 	measure 'Lower Limit' = IF ( HASONEVALUE ( Trust[Trust Code] ), AVERAGE ( 'A&E'[Lower Line] ) / 100 )
 		formatString: 0.0%
 		displayFolder: Control chart
 
-	/// Top of the range expected from normal variation.
+	/// Top of the usual range.
 	measure 'Upper Limit' = IF ( HASONEVALUE ( Trust[Trust Code] ), AVERAGE ( 'A&E'[Upper Line] ) / 100 )
 		formatString: 0.0%
 		displayFolder: Control chart
 
-	/// Months above the upper limit, or in a run of 7 or more above the centre.
+	/// Months above the upper limit, or in a run of 7 or more above the average.
 	measure 'Better Than Normal Variation' = IF ( LEFT ( SELECTEDVALUE ( 'A&E'[Reading] ), 6 ) = "better", [Within Four Hours] )
 		formatString: 0.0%
 		displayFolder: Control chart
 
-	/// Months below the lower limit, or in a run of 7 or more below the centre.
+	/// Months below the lower limit, or in a run of 7 or more below the average.
 	measure 'Worse Than Normal Variation' = IF ( LEFT ( SELECTEDVALUE ( 'A&E'[Reading] ), 5 ) = "worse", [Within Four Hours] )
 		formatString: 0.0%
 		displayFolder: Control chart
 
 	/// Months that show no real change.
-	measure 'Normal Variation' = IF ( SELECTEDVALUE ( 'A&E'[Reading] ) = "normal variation", [Within Four Hours] )
+	measure 'Normal Variation' = IF ( SELECTEDVALUE ( 'A&E'[Reading] ) = "usual", [Within Four Hours] )
 		formatString: 0.0%
 		displayFolder: Control chart
 
@@ -55,21 +55,12 @@ table 'A&E'
 	measure 'Four-hour Chart Title' = SELECTEDVALUE ( Trust[Trust], "Choose one trust" ) & ": patients who left A&E within four hours"
 		displayFolder: Titles
 
-	/// Latest month and what it means.
+	/// Latest month and what the dashed lines are.
 	measure 'Four-hour Chart Subtitle' =
 				VAR LastMonth = MAX ( 'Month'[Month Start] )
 				VAR LastValue = CALCULATE ( [Within Four Hours], 'Month'[Month Start] = LastMonth )
-				VAR LastReading = CALCULATE ( SELECTEDVALUE ( 'A&E'[Reading] ), 'Month'[Month Start] = LastMonth )
 				RETURN
-				    FORMAT ( LastMonth, "mmm yyyy" ) & ": " & FORMAT ( LastValue, "0.0%" ) & ", "
-				        & SWITCH (
-				            LastReading,
-				            "better: above the upper limit", "better than normal variation (above the upper limit)",
-				            "better: 7 or more months above the centre", "better than normal variation (7 or more months above the centre)",
-				            "worse: below the lower limit", "worse than normal variation (below the lower limit)",
-				            "worse: 7 or more months below the centre", "worse than normal variation (7 or more months below the centre)",
-				            LastReading
-				        ) & "."
+				    FORMAT ( LastMonth, "mmm yyyy" ) & ": " & FORMAT ( LastValue, "0.0%" ) & ". The dashed lines show the usual range."
 		displayFolder: Titles
 
 	/// Percentage points, April to November in the first year to the same months in the latest year.

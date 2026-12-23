@@ -5,8 +5,8 @@
     "x": 24,
     "y": 100,
     "z": 3000,
-    "height": 604,
-    "width": 404,
+    "height": 412,
+    "width": 610,
     "tabOrder": 3000
   },
   "visual": {
@@ -284,7 +284,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Change in the four-hour figure'"
+                  "Value": "'Change in four-hour performance'"
                 }
               }
             },
@@ -336,7 +336,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Percentage points, April to November 2024 to the same months in 2026'"
+                  "Value": "'Percentage points, April to November 2024 to April to November 2026'"
                 }
               }
             },
@@ -374,7 +374,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Change in the four-hour figure'"
+                  "Value": "'Change in four-hour performance'"
                 }
               }
             }

@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "How the Royal Free compares with London",
+                    "value": "Royal Free and other London trusts",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "22pt",
@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Published NHS England figures, April 2024 to November 2026. 17 London trusts with a major A&E.",
+                    "value": "NHS England figures for the 17 London trusts with a major A&E",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",

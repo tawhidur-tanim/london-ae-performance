@@ -3,9 +3,9 @@
   "name": "aec08e0dd9325a09921a",
   "position": {
     "x": 24,
-    "y": 148,
+    "y": 100,
     "z": 3000,
-    "height": 320,
+    "height": 368,
     "width": 1232,
     "tabOrder": 3000
   },
@@ -63,7 +63,7 @@
               },
               "queryRef": "A&E.Centre",
               "nativeQueryRef": "Centre",
-              "displayName": "Centre"
+              "displayName": "Average"
             },
             {
               "field": {
@@ -108,7 +108,7 @@
               },
               "queryRef": "A&E.Normal Variation",
               "nativeQueryRef": "Normal Variation",
-              "displayName": "Normal variation"
+              "displayName": "Usual"
             },
             {
               "field": {
@@ -123,7 +123,7 @@
               },
               "queryRef": "A&E.Better Than Normal Variation",
               "nativeQueryRef": "Better Than Normal Variation",
-              "displayName": "Better than normal variation"
+              "displayName": "Better than usual"
             },
             {
               "field": {
@@ -138,7 +138,7 @@
               },
               "queryRef": "A&E.Worse Than Normal Variation",
               "nativeQueryRef": "Worse Than Normal Variation",
-              "displayName": "Worse than normal variation"
+              "displayName": "Worse than usual"
             }
           ]
         }

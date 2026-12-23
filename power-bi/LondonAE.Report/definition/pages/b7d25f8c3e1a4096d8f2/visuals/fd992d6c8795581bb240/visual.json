@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "fd992d6c8795581bb240",
   "position": {
-    "x": 856,
-    "y": 100,
+    "x": 24,
+    "y": 524,
     "z": 5000,
-    "height": 300,
-    "width": 400,
+    "height": 180,
+    "width": 1232,
     "tabOrder": 5000
   },
   "visual": {
@@ -63,7 +63,7 @@
               },
               "queryRef": "A&E.Royal Free, Both Counted",
               "nativeQueryRef": "Royal Free, Both Counted",
-              "displayName": "Both counted throughout"
+              "displayName": "With North Middlesex throughout"
             }
           ]
         }
@@ -399,7 +399,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Why January 2025 looks like a fall'"
+                  "Value": "'Royal Free with and without North Middlesex'"
                 }
               }
             },
@@ -451,7 +451,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'North Middlesex joined the Royal Free that month. With both counted throughout, the figure rises.'"
+                  "Value": "'Patients who left A&E within four hours. North Middlesex joined in January 2025.'"
                 }
               }
             },

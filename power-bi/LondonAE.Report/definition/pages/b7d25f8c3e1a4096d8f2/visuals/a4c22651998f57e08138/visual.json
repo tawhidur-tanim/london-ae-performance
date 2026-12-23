@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "a4c22651998f57e08138",
   "position": {
-    "x": 440,
+    "x": 646,
     "y": 100,
     "z": 4000,
-    "height": 604,
-    "width": 404,
+    "height": 412,
+    "width": 610,
     "tabOrder": 4000
   },
   "visual": {
@@ -284,7 +284,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed across London'"
+                  "Value": "'Waits of 12 hours or more for a bed'"
                 }
               }
             },
@@ -336,7 +336,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'For every 100 patients admitted, April to November 2026'"
+                  "Value": "'For every 100 patients admitted, April to November 2026. Imperial is too low because of missing data.'"
                 }
               }
             },
@@ -374,7 +374,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed across London'"
+                  "Value": "'Waits of 12 hours or more for a bed'"
                 }
               }
             }

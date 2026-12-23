@@ -255,7 +255,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Same months each year, April to November'"
+                  "Value": "'April to November each year'"
                 }
               }
             },
@@ -279,51 +279,6 @@
                   "expr": {
                     "Literal": {
                       "Value": "'#1B1F24'"
-                    }
-                  }
-                }
-              }
-            },
-            "titleWrap": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Comparing the same months keeps winter out of it.'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#5B6770'"
                     }
                   }
                 }
