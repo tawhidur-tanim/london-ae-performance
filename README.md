@@ -20,19 +20,19 @@ The data shows what changed, not why.
 2. Trust names and regions keep their history, so an old month still shows the name used then.
 3. North Middlesex is counted under the Royal Free for the months before the merger.
 4. The control limits (XmR) come from April 2024 to March 2025. Later months are compared with them. A run of seven months on one side of the average also counts as a change.
-5. `./export-dashboard.sh` writes the figures for the web page, so the page shows only what the database calculated.
+5. `export-dashboard.ps1` writes the figures for the web page, so the page shows only what the database calculated.
 
 [Web page](docs/index.html) · [Data dictionary](docs/data-dictionary.md) · [Excel report](royal-free-ae-report.xlsx)
 
 ## Run it
 
-The SQL runs on SQL Server 2019 and 2022. You need Docker.
+You need SQL Server 2019 or later and `sqlcmd`. SQL Server must be able to read the project folder.
 
-```bash
-echo 'MSSQL_SA_PASSWORD=<a strong password>' > .env
-docker compose up -d
-./run-all.sh
+```powershell
+powershell -ExecutionPolicy Bypass -File run-all.ps1
 ```
+
+It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
 The last script checks the result and stops with an error if anything is wrong.
 

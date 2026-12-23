@@ -1,13 +1,13 @@
 USE LondonAE;
 GO
 SET NOCOUNT ON;
-DECLARE @month DATE, @version TINYINT, @path VARCHAR(200);
+DECLARE @month DATE, @version TINYINT, @path NVARCHAR(400);
 
 DECLARE files CURSOR LOCAL FAST_FORWARD FOR
-SELECT m.month_start, v.version, CONCAT('/data/', v.folder, '/', FORMAT(m.month_start, 'yyyy-MM'), '.csv')
+SELECT m.month_start, v.version, CONCAT('$(DataFolder)/', v.folder, '/', FORMAT(m.month_start, 'yyyy-MM'), '.csv')
 FROM dw.dim_month m
 CROSS JOIN (VALUES (1, 'first-published'), (2, 'latest')) v (version, folder)
-CROSS APPLY sys.dm_os_file_exists(CONCAT('/data/', v.folder, '/', FORMAT(m.month_start, 'yyyy-MM'), '.csv')) f
+CROSS APPLY sys.dm_os_file_exists(CONCAT('$(DataFolder)/', v.folder, '/', FORMAT(m.month_start, 'yyyy-MM'), '.csv')) f
 WHERE f.file_exists = 1
 ORDER BY m.month_start, v.version;
 

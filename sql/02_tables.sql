@@ -69,7 +69,7 @@ CREATE TABLE dw.load_file (
     file_key     INT IDENTITY  NOT NULL CONSTRAINT pk_load_file PRIMARY KEY,
     month_key    INT           NOT NULL CONSTRAINT fk_file_month REFERENCES dw.dim_month,
     version      TINYINT       NOT NULL,   -- 1 = first published, 2 = latest available
-    file_path    VARCHAR(200)  NOT NULL,
+    file_path    NVARCHAR(400) NOT NULL,
     status       VARCHAR(10)   NOT NULL,
     message      VARCHAR(1000) NULL,
     rows_loaded  INT           NULL,

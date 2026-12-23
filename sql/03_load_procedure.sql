@@ -1,6 +1,6 @@
 USE LondonAE;
 GO
-CREATE OR ALTER PROCEDURE dw.load_month @month DATE, @version TINYINT, @path VARCHAR(200)
+CREATE OR ALTER PROCEDURE dw.load_month @month DATE, @version TINYINT, @path NVARCHAR(400)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -13,7 +13,7 @@ BEGIN
         BEGIN TRANSACTION;
 
         TRUNCATE TABLE staging.monthly_file;
-        SET @sql = N'BULK INSERT staging.monthly_file FROM ' + QUOTENAME(@path, '''')
+        SET @sql = N'BULK INSERT staging.monthly_file FROM ' + '''' + REPLACE(@path, '''', '''''') + ''''
                  + N' WITH (FORMAT = ''CSV'', FIRSTROW = 2, ROWTERMINATOR = ''0x0a'', TABLOCK);';
         EXEC sys.sp_executesql @sql;
 

@@ -36,13 +36,13 @@ IF (SELECT attendances FROM report.trust_month WHERE provider_code = 'RAL' AND m
 
 -- Loading a file twice changes nothing.
 DECLARE @files INT = (SELECT COUNT(*) FROM dw.load_file), @rows INT = (SELECT COUNT(*) FROM dw.fact_department);
-EXEC dw.load_month '2026-10-01', 2, '/data/latest/2026-10.csv';
+EXEC dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
 IF @files <> (SELECT COUNT(*) FROM dw.load_file) OR @rows <> (SELECT COUNT(*) FROM dw.fact_department)
     THROW 51006, 'Loading the same file twice added rows.', 1;
 
 -- A file that doesn't match its own total row is refused, and leaves nothing behind.
 DECLARE @providers INT = (SELECT COUNT(*) FROM dw.dim_provider);
-EXEC dw.load_month '2027-01-01', 1, '/tests/files/wrong-total.csv';
+EXEC dw.load_month '2027-01-01', 1, '$(DataFolder)/../tests/files/wrong-total.csv';
 IF NOT EXISTS (SELECT 1 FROM dw.load_file WHERE month_key = 202701 AND status = 'rejected' AND message LIKE 'attendances add up to%')
     THROW 51007, 'The broken file was not refused.', 1;
 IF @rows <> (SELECT COUNT(*) FROM dw.fact_department) OR @providers <> (SELECT COUNT(*) FROM dw.dim_provider)
