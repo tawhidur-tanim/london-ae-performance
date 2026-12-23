@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "LondonAE"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5d8f4c5a-3c0b-4a57-8f7e-2a9b1e6d7c33"
+  }
+}
