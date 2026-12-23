@@ -35,9 +35,9 @@ SELECT month_start, within_4h_pct,
        run_length,
        CASE WHEN within_4h_pct > upper_limit THEN 'better: above the upper limit'
             WHEN within_4h_pct < lower_limit THEN 'worse: below the lower limit'
-            WHEN run_length >= 7 AND side = 1 THEN 'better: 7 or more months above the centre'
-            WHEN run_length >= 7 AND side = -1 THEN 'worse: 7 or more months below the centre'
-            ELSE 'normal variation' END AS reading
+            WHEN run_length >= 7 AND side = 1 THEN 'better: 7 or more months above the average'
+            WHEN run_length >= 7 AND side = -1 THEN 'worse: 7 or more months below the average'
+            ELSE 'usual' END AS reading
 FROM counted;
 GO
 SELECT * FROM report.control_chart('RAL', '2024-04-01', '2025-03-01') ORDER BY month_start;
