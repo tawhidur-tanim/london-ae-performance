@@ -42,6 +42,12 @@ It connects to `localhost` with your Windows login. For another server, add `-Se
 
 `power-bi/LondonAE.pbip` shows the same charts and figures as the web page, on two pages. It reads the database directly.
 
+![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
+
+![Power BI page comparing 17 London trusts](docs/power-bi-london.jpg)
+
+To open it:
+
 1. Run the scripts above first.
 2. Open `LondonAE.pbip` in Power BI Desktop and choose **Refresh**. If it asks how to sign in, choose Windows. A local SQL Server without a trusted certificate also brings up a message about encryption.
 3. For a server other than `localhost`, change the `Server` parameter under **Transform data > Edit parameters**.
@@ -61,7 +67,7 @@ flowchart LR
 1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
 2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
 3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. `docs/page.js` draws them with [Chart.js](https://www.chartjs.org). The Power BI report reads the same `report.dashboard_*` views, so both show the same figures.
+4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. `docs/page.js` draws them with [Chart.js](https://www.chartjs.org). The Power BI report reads the same `report.dashboard_*` tables and views, so both show the same figures.
 
 ### Tables
 
