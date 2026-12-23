@@ -6,6 +6,8 @@ This Power BI report looks at whether A&E waiting times at the Royal Free are im
 
 ![Power BI page comparing 17 London trusts](docs/power-bi-london.jpg)
 
+The two bar charts on the London page scroll to show all 17 trusts.
+
 You can also see the same charts on a [web page](https://tawhidur-tanim.github.io/london-ae-performance/) if you don't have Power BI.
 
 ## What I found
