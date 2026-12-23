@@ -1,6 +1,6 @@
 # London A&E performance
 
-The Royal Free's four-hour A&E figures have been going up. This Power BI report checks whether that is a real improvement or just the normal ups and downs from month to month. It uses 32 months of published NHS England figures, stored in a SQL Server database.
+This Power BI report looks at whether A&E waiting times at the Royal Free are improving. It uses 32 months of published NHS England figures, which I loaded into a SQL Server database.
 
 ![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
 
@@ -8,25 +8,25 @@ The Royal Free's four-hour A&E figures have been going up. This Power BI report 
 
 You can also see the same charts on a [web page](https://tawhidur-tanim.github.io/london-ae-performance/) if you don't have Power BI.
 
-## What it shows
+## What I found
 
-The improvement in four-hour waits looks real. Between April and November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%, the biggest rise of the 17 London trusts with a major A&E. If you leave out the urgent care centres and only count the major A&E departments, it went from 56.5% to 70.7%, which is also the biggest rise. In the top chart, the dashed lines mark how much the figure would normally move, and the blue months are the ones that did better than that or were part of a long run above average.
+Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise.
 
-Waiting for a bed is a different story. In all three years, about 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted. That was the fourth highest rate of the 17 trusts in 2026. The number of these waits went up from 12,233 to 15,544, but the trust also admitted more patients, so the rate barely moved.
+Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest rate in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse.
 
-January 2025 needs some care. The published figures make it look as if the Royal Free dropped from 78.0% to 73.3% that month, but that is when North Middlesex joined the trust. If you count both hospitals' figures all the way through, it went up slightly, from 72.6% to 73.3%.
+The published four-hour figure drops from 78.0% to 73.3% in January 2025. That is the month North Middlesex joined the Royal Free. With both hospitals counted before and after, it goes from 72.6% to 73.3%.
 
-You can pick another trust from the list to see its charts.
+In the first chart, the dashed lines show the usual range. Blue months are above it, or in a run of seven or more months above the average. Orange months are the same but below.
 
-## What to be careful about
+## Notes on the data
 
-The figures show what changed, but they can't say why. I set the normal range using only twelve months, which is short and doesn't allow for winter, so the yearly comparison uses the same months each year.
+The usual range comes from only twelve months and doesn't allow for winter. That is why I compared the same months each year.
 
-Some of the published zeros for 12-hour waits look like missing data to me: Croydon in June 2025, and Imperial from June 2025 to September 2026. I left them as they were published. NHS England also goes back and corrects its figures. I had two versions of the file for 11 of the months, and 21 trust figures for attendances or four-hour waits had changed between them.
+12-hour rates are hard to compare between trusts. Imperial published zeros from June 2025 to September 2026 and Croydon did in June 2025, which look like missing data. Admissions at Barking, Havering and Redbridge halved in November 2025, which pushes its rate up.
 
-Admissions from A&E at the Royal Free jumped in June 2025, from about 12% of attendances to 15%. If that is a change in how they are recorded, the 12-hour rate looks better than it really is.
+In October 2025, attendances at Lewisham and Greenwich went up by about 8,500 a month, and an urgent care centre in Sidcup stopped reporting separately. I couldn't find an announcement, but the numbers match, so I count the centre under the trust for all 32 months. Otherwise the trust's four-hour figure would be up 8 points instead of 0.2.
 
-Lewisham and Greenwich needed the same care as the Royal Free. In October 2025 its attendances jumped by about 8,500 a month, just as an urgent care centre in Sidcup stopped reporting its own. I couldn't find an announcement, but the numbers match, so I count the centre under the trust all the way through. Without that, the trust's four-hour figure looks 8 points better when it has hardly changed.
+NHS England corrects its figures later. I had two versions of the file for 11 months. Across England, 21 monthly trust figures for attendances or four-hour waits were different.
 
 ## Run it
 
@@ -56,7 +56,7 @@ flowchart LR
 
 Each monthly file goes into a staging table first. If it doesn't add up to its own total row, lists a trust twice or is for the wrong month, it is refused and only the log changes. Good files then go into the tables below, and loading the same file twice adds nothing.
 
-The views in the `report` schema work out the percentages, the normal range, the London ranking and the yearly comparison. They count North Middlesex under the Royal Free, and the Sidcup centre under Lewisham and Greenwich, for the months before they moved. Power BI reads the ones with names starting `dashboard_`.
+The views in the `report` schema work out the percentages, the usual range, the London ranking and the yearly comparison. They count North Middlesex under the Royal Free, and the Sidcup centre under Lewisham and Greenwich, for the months before they moved. Power BI reads `dashboard_trust`, `dashboard_calendar` and `dashboard_trust_month`.
 
 ### Tables
 
@@ -80,13 +80,13 @@ erDiagram
 | `dw.dim_month` | month | Financial year and month name |
 | `dw.dim_department` | department type | Major A&E, single specialty, or other |
 | `dw.load_file` | file loaded or refused | Which version of the figures it was, and why a file was refused |
-| `dw.provider_successor` | trust that joined another | The merger date. It is matched on trust code in the `report` views |
+| `dw.provider_successor` | trust or centre now counted under another trust | The trust it moved to and the date. The `report` views match it on trust code |
 
 ### Power BI model
 
-The report has one main table, `A&E`, with a row for each trust and month. It is linked to `Month` and `Trust`, which do the filtering. There is a second list of trusts called `London Trust` that isn't linked to anything, so the London charts keep showing all 17 trusts when you pick one. The percentages are worked out from the totals, because averaging the monthly percentages would give small months too much weight.
+The report has one main table, `A&E`, with a row for each trust and month. It is linked to `Month` and `Trust`, which do the filtering. There is a second list of trusts called `London Trust` that isn't linked to anything, so the London charts keep showing all 17 trusts when you pick one. Percentages are worked out from the totals, not by averaging the monthly percentages.
 
-### The normal range
+### The usual range
 
 The dashed lines come from an XmR chart. The middle line is the average from April 2024 to March 2025, and the limits sit 2.66 times the average month-to-month change above and below it. I count a month as a real change if it falls outside those limits, or if it is in a run of seven or more months on the same side of the middle line.
 
