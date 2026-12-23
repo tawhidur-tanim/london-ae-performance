@@ -78,7 +78,7 @@ function drawFourHourChart(trust) {
   drawLines('four-hour-chart', months, [
     line('Within four hours', months.map(m => m.within_4h_pct), GREY,
       { pointRadius: 5, pointBackgroundColor: colors, pointBorderColor: colors }),
-    line('Centre', months.map(m => m.centre), GREY, thin),
+    line('Average', months.map(m => m.centre), GREY, thin),
     line('Lower limit', months.map(m => m.lower_limit), GREY, dashed),
     line('Upper limit', months.map(m => m.upper_limit), GREY, dashed)
   ], { ticks: { callback: value => value + '%' } }, {
@@ -90,8 +90,8 @@ function drawFourHourChart(trust) {
 
   const latest = months.at(-1);
   byId('four-hour-title').textContent = trust.name + ': patients who left A&E within four hours';
-  byId('four-hour-note').textContent = `${monthName(latest.month)}: ${percent(latest.within_4h_pct)} (${latest.reading}). ` +
-    'Blue points are better than normal variation and orange points are worse.';
+  byId('four-hour-note').textContent = `${monthName(latest.month)}: ${percent(latest.within_4h_pct)}. ` +
+    'The dashed lines show the usual range. Blue months are better than usual and orange months are worse.';
 }
 
 function drawBedWaitChart(trust) {
@@ -104,15 +104,11 @@ function drawBedWaitChart(trust) {
 function drawMergerChart() {
   const months = royalFree.months.filter(m => m.month <= '2025-06');
   drawLines('merger-chart', months, [
-    line('Both counted throughout', months.map(m => m.within_4h_pct), BLUE),
+    line('With North Middlesex throughout', months.map(m => m.within_4h_pct), BLUE),
     line('As published', months.map(m => m.as_published), ORANGE)
   ], { ticks: { callback: value => value + '%' } });
 
-  const before = months.find(m => m.month === '2024-12');
-  const after = months.find(m => m.month === '2025-01');
-  byId('merger-note').textContent = 'North Middlesex joined the Royal Free that month. ' +
-    `The published figure drops from ${percent(before.as_published)} to ${percent(after.as_published)}. ` +
-    `With both counted throughout, it rises from ${percent(before.within_4h_pct)} to ${percent(after.within_4h_pct)}.`;
+  byId('merger-note').textContent = 'Patients who left A&E within four hours. North Middlesex joined in January 2025.';
 }
 
 // ---------- London bar charts ----------
@@ -147,7 +143,7 @@ function show(trust) {
     trust.april_to_november.map(y => [y.year, y.attendances.toLocaleString('en-GB'), percent(y.within_4h_pct),
       y.waits_over_12h.toLocaleString('en-GB'), y.waits_12h_per_100.toFixed(1)]));
 
-  fillTable('month-table', ['Month', 'Within four hours', 'Reading', '12-hour waits per 100 admitted', 'London rank'],
+  fillTable('month-table', ['Month', 'Within four hours', 'Compared with usual', '12-hour waits per 100 admitted', 'London rank'],
     trust.months.map(m => [monthName(m.month), percent(m.within_4h_pct), m.reading, m.waits_12h_per_100.toFixed(1), m.london_rank]));
 }
 
@@ -155,11 +151,10 @@ for (const trust of trusts) byId('trust').add(new Option(trust.name, trust.code)
 byId('trust').addEventListener('change', event => show(trusts.find(trust => trust.code === event.target.value)));
 byId('reset').addEventListener('click', () => show(royalFree));
 
+const first = firstYear(royalFree), last = latestYear(royalFree);
 byId('lead').textContent =
-  `From April to November, ${percent(firstYear(royalFree).within_4h_pct)} of patients left within four hours in 2024 ` +
-  `and ${percent(latestYear(royalFree).within_4h_pct)} in 2026, the biggest rise of the ${trusts.length} London trusts with a major A&E. ` +
-  `But for every 100 patients admitted, about ${Math.round(bedWaitRate(royalFree))} still waited 12 hours or more for a bed, ` +
-  'the fourth highest rate in London.';
+  `Between April and November, ${percent(first.within_4h_pct)} of patients left within four hours in 2024 and ${percent(last.within_4h_pct)} in 2026. ` +
+  `Over the same months, waits of 12 hours or more for a bed went from ${first.waits_over_12h.toLocaleString('en-GB')} to ${last.waits_over_12h.toLocaleString('en-GB')}.`;
 
 drawMergerChart();
 show(royalFree);

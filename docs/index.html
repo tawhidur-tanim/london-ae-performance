@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Is Royal Free London's A&amp;E getting better?</title>
+<title>Royal Free London A&amp;E waiting times</title>
 <meta name="description" content="32 months of published NHS England A&E figures for London trusts, with control charts.">
 <style>
 body { margin:0; background:#f5f6f8; color:#191919; font:16px/1.5 "Segoe UI", system-ui, Arial, sans-serif; }
@@ -35,9 +35,8 @@ footer { margin-top:22px; }
 </head>
 <body>
 <main>
-  <h1>Is Royal Free London's A&amp;E getting better?</h1>
-  <p class="soft">Published NHS England figures, April 2024 to November 2026</p>
-  <p class="answer">Four-hour waits, yes. Long waits for a bed, no.</p>
+  <h1>Royal Free London A&amp;E waiting times</h1>
+  <p class="soft">NHS England figures, April 2024 to November 2026. North Middlesex is included throughout.</p>
   <p class="lead" id="lead"></p>
 
   <div class="bar">
@@ -53,8 +52,7 @@ footer { margin-top:22px; }
     </section>
 
     <section class="card">
-      <h2>Same months each year, April to November</h2>
-      <p class="soft">Comparing the same months keeps winter out of it.</p>
+      <h2>April to November each year</h2>
       <div class="scroll"><table id="year-table"></table></div>
     </section>
 
@@ -65,38 +63,21 @@ footer { margin-top:22px; }
     </section>
 
     <section class="card">
-      <h2>Change in the four-hour figure</h2>
-      <p class="soft">Percentage points, April to November 2024 to the same months in 2026. Select a bar to see that trust.</p>
+      <h2>Change in four-hour performance</h2>
+      <p class="soft">Percentage points, April to November 2024 to April to November 2026. Click a bar to see that trust.</p>
       <div class="chart bars"><canvas id="change-chart" role="img" aria-label="Change in the four-hour figure for 17 London trusts"></canvas></div>
     </section>
 
     <section class="card">
-      <h2>12-hour waits for a bed across London</h2>
-      <p class="soft">For every 100 patients admitted, April to November 2026</p>
+      <h2>Waits of 12 hours or more for a bed, by trust</h2>
+      <p class="soft">For every 100 patients admitted, April to November 2026. Imperial is too low because of missing data.</p>
       <div class="chart bars"><canvas id="rate-chart" role="img" aria-label="12-hour waits for 17 London trusts"></canvas></div>
     </section>
 
-    <section class="card" id="merger">
-      <h2>Why January 2025 looks like a fall</h2>
+    <section class="card wide" id="merger">
+      <h2>Royal Free with and without North Middlesex</h2>
       <p class="soft" id="merger-note"></p>
       <div class="chart"><canvas id="merger-chart" role="img" aria-label="Royal Free as published and with North Middlesex counted throughout"></canvas></div>
-    </section>
-
-    <section class="card">
-      <h2>What I would check next at the Royal Free</h2>
-      <ul>
-        <li>Which of the trust's sites the 12-hour waits come from. The published file only has the trust total.</li>
-        <li>What changed around May 2025, when the four-hour figure first went above its usual range.</li>
-        <li>Whether 12-hour waits rise and fall with delayed discharges.</li>
-      </ul>
-      <h2>Limits</h2>
-      <ul>
-        <li>The figures show what changed, not why.</li>
-        <li>A 12-hour wait is counted from the decision to admit, not from arrival.</li>
-        <li>Twelve months is a short period for setting limits, and it doesn't allow for winter.</li>
-        <li>Two changes are adjusted for: North Middlesex joining the Royal Free, and an urgent care centre in Sidcup that appears to have moved to Lewisham and Greenwich.</li>
-        <li>Some published zeros for 12-hour waits look like missing data: Croydon in June 2025, and Imperial from June 2025 to September 2026. They are shown as published.</li>
-      </ul>
     </section>
 
     <section class="card wide">
