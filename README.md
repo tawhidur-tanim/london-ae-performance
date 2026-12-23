@@ -2,6 +2,8 @@
 
 Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database, a Chart.js web page and a Power BI report.
 
+**[Open the web page](https://tawhidur-tanim.github.io/london-ae-performance/)**
+
 ![Web page showing Royal Free London's four-hour and 12-hour waits](docs/page-top.png)
 
 ## What the page shows
@@ -14,7 +16,7 @@ The page also compares London's 17 trusts with a major A&E. The Royal Free had t
 
 ![Change in four-hour performance for 17 London trusts](docs/page-london.png)
 
-To open the page, download the project and open `docs/index.html` in a browser.
+The page is [online here](https://tawhidur-tanim.github.io/london-ae-performance/). It also works offline: download the project and open `docs/index.html`.
 
 ## Limits
 
