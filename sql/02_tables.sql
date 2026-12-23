@@ -108,7 +108,7 @@ INSERT dw.dim_month
 SELECT YEAR(m) * 100 + MONTH(m), m, FORMAT(m, 'MMM yyyy', 'en-GB'),
        CONCAT(YEAR(DATEADD(MONTH, -3, m)), '/', RIGHT(YEAR(DATEADD(MONTH, 9, m)), 2)),
        DAY(EOMONTH(m))
-FROM GENERATE_SERIES(0, 47) s
+FROM (SELECT TOP (48) ROW_NUMBER() OVER (ORDER BY object_id) - 1 AS value FROM sys.all_objects) s
 CROSS APPLY (SELECT DATEADD(MONTH, s.value, CAST('2024-04-01' AS DATE))) d(m);
 
 INSERT dw.provider_successor VALUES ('RAP', 'RAL', '2025-01-01');  -- North Middlesex joined the Royal Free
