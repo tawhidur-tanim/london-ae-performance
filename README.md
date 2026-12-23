@@ -1,6 +1,6 @@
 # London A&E performance
 
-Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database, a web page and a Power BI report.
+Is the Royal Free's A&E really getting better, or is it just normal ups and downs? This project answers that with 32 months of published NHS England figures, a SQL Server database, a Chart.js web page and a Power BI report.
 
 ![Web page showing Royal Free London's four-hour and 12-hour waits](docs/page-top.png)
 
@@ -10,7 +10,7 @@ Is the Royal Free's A&E really getting better, or is it just normal ups and down
 - **Long waits for a bed did not.** About 28 to 29 patients waited 12 hours or more for a bed for every 100 admitted, in all three years.
 - **The published trend is misleading around January 2025.** The Royal Free appears to drop from 78.0% to 73.3%. That is the month North Middlesex joined the trust. With both counted throughout, it rose from 72.6% to 73.3%.
 
-The page also compares London's 17 trusts with a major A&E. The Royal Free had the biggest four-hour improvement, but its rate of 12-hour waits was the fourth highest. Selecting a trust shows its own charts.
+The page also compares London's 17 trusts with a major A&E. The Royal Free had the biggest four-hour improvement, but its rate of 12-hour waits was the fourth highest. Choosing a trust from the list, or selecting its bar, shows its own charts.
 
 ![Change in four-hour performance for 17 London trusts](docs/page-london.png)
 
@@ -43,7 +43,7 @@ It connects to `localhost` with your Windows login. For another server, add `-Se
 `power-bi/LondonAE.pbip` shows the same charts and figures as the web page, on two pages. It reads the database directly.
 
 1. Run the scripts above first.
-2. Open `LondonAE.pbip` in Power BI Desktop and choose **Refresh**. If it asks how to sign in, choose Windows.
+2. Open `LondonAE.pbip` in Power BI Desktop and choose **Refresh**. If it asks how to sign in, choose Windows. A local SQL Server without a trusted certificate also brings up a message about encryption.
 3. For a server other than `localhost`, change the `Server` parameter under **Transform data > Edit parameters**.
 
 ## How it works
@@ -61,7 +61,7 @@ flowchart LR
 1. **Load.** `dw.load_month` reads one file into a staging table. It refuses a file that doesn't add up to its own total row, lists a trust twice or is for the wrong month. A refused file changes nothing except the log.
 2. **Store.** Good files go into the tables below. Loading the same file twice adds nothing.
 3. **Calculate.** Views and a function in the `report` schema work out the percentages, control limits, London ranking and yearly comparison. North Middlesex is counted under the Royal Free for the months before the merger.
-4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. The page only draws them. The Power BI report reads the same `report.dashboard_*` views, so both show the same figures.
+4. **Show.** `export-dashboard.ps1` writes the results to `docs/data.js`. `docs/page.js` draws them with [Chart.js](https://www.chartjs.org). The Power BI report reads the same `report.dashboard_*` views, so both show the same figures.
 
 ### Tables
 
