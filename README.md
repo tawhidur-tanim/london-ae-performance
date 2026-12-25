@@ -94,7 +94,7 @@ The dashed lines come from an XmR chart. The middle line is the average from Apr
 
 ### Checks
 
-The script in `tests/check_warehouse.sql` stops with an error if something is wrong. It looks for missing months, trust histories that overlap, totals that change when the merger is adjusted for, and figures that don't match ones worked out by hand. It also tries to load a deliberately broken file to make sure it gets refused.
+The script in `tests/check_warehouse.sql` stops with an error if something is wrong. It looks for missing months, trust histories that overlap, totals that change when the merger is adjusted for, an attendance total that doesn't match one added up by hand, and changes to the 70.9% and 80.3% above. It also tries to load a deliberately broken file to make sure it gets refused.
 
 There is more detail in the [data dictionary](docs/data-dictionary.md).
 

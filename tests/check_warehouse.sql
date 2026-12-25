@@ -33,6 +33,12 @@ IF EXISTS (
 IF (SELECT attendances FROM report.trust_month WHERE provider_code = 'RAL' AND month_key = 202610) <> 46445
     THROW 51005, 'October 2026 attendances are wrong.', 1;
 
+-- The two four-hour figures in the README, April to November.
+IF NOT EXISTS (SELECT 1 FROM report.yearly_waits WHERE group_code = 'RAL' AND financial_year = '2024/25' AND within_4h_pct = 70.9)
+    THROW 51009, 'The Royal Free four-hour figure for 2024 is not 70.9.', 1;
+IF NOT EXISTS (SELECT 1 FROM report.yearly_waits WHERE group_code = 'RAL' AND financial_year = '2026/27' AND within_4h_pct = 80.3)
+    THROW 51010, 'The Royal Free four-hour figure for 2026 is not 80.3.', 1;
+
 -- Load a file that is already in.
 DECLARE @files INT = (SELECT COUNT(*) FROM dw.load_file), @rows INT = (SELECT COUNT(*) FROM dw.fact_department);
 EXEC dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
