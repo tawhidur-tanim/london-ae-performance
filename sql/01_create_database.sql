@@ -1,8 +1,8 @@
-IF DB_ID('LondonAE') IS NULL CREATE DATABASE LondonAE;
-GO
-USE LondonAE;
-GO
-IF SCHEMA_ID('staging') IS NULL EXEC ('CREATE SCHEMA staging');
-IF SCHEMA_ID('dw')      IS NULL EXEC ('CREATE SCHEMA dw');
-IF SCHEMA_ID('report')  IS NULL EXEC ('CREATE SCHEMA report');
-GO
+if db_id('LondonAE') is null create database LondonAE;
+go
+use LondonAE;
+go
+if schema_id('staging') is null exec ('create schema staging');
+if schema_id('dw')      is null exec ('create schema dw');
+if schema_id('report')  is null exec ('create schema report');
+go

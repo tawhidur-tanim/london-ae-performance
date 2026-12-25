@@ -1,29 +1,29 @@
 -- April to November only, because 2026 stops at November.
-USE LondonAE;
-GO
-CREATE OR ALTER VIEW report.yearly_waits AS
-SELECT m.financial_year, l.group_code,
-       SUM(l.attendances) AS attendances,
-       CAST(100 - 100.0 * SUM(l.over_4h) / SUM(l.attendances) AS DECIMAL(5,1)) AS within_4h_pct,
-       SUM(l.admissions_from_ae) AS admissions_from_ae,
-       SUM(l.waits_over_12h) AS waits_over_12h,
-       CAST(100.0 * SUM(l.waits_over_12h) / NULLIF(SUM(l.admissions_from_ae), 0) AS DECIMAL(5,1)) AS over_12h_pct_of_admissions,
+use LondonAE;
+go
+create or alter view report.yearly_waits as
+select m.financial_year, l.group_code,
+       sum(l.attendances) as attendances,
+       cast(100 - 100.0 * sum(l.over_4h) / sum(l.attendances) as decimal(5,1)) as within_4h_pct,
+       sum(l.admissions_from_ae) as admissions_from_ae,
+       sum(l.waits_over_12h) as waits_over_12h,
+       cast(100.0 * sum(l.waits_over_12h) / nullif(sum(l.admissions_from_ae), 0) as decimal(5,1)) as over_12h_pct_of_admissions,
        -- Doesn't use admissions, in case the way they are recorded changed.
-       CAST(100.0 * SUM(l.waits_over_12h) / SUM(l.attendances) AS DECIMAL(5,1)) AS over_12h_pct_of_attendances
-FROM report.like_for_like l
-JOIN dw.dim_month m ON m.month_key = l.month_key
-WHERE MONTH(l.month_start) BETWEEN 4 AND 11
-GROUP BY m.financial_year, l.group_code;
-GO
-SELECT * FROM report.yearly_waits WHERE group_code = 'RAL' ORDER BY financial_year;
+       cast(100.0 * sum(l.waits_over_12h) / sum(l.attendances) as decimal(5,1)) as over_12h_pct_of_attendances
+from report.like_for_like l
+join dw.dim_month m on m.month_key = l.month_key
+where month(l.month_start) between 4 and 11
+group by m.financial_year, l.group_code;
+go
+select * from report.yearly_waits where group_code = 'RAL' order by financial_year;
 
-SELECT m.financial_year,
-       CAST(100 - 100.0 * SUM(t.over_4h) / SUM(t.attendances) AS DECIMAL(5,1)) AS within_4h_pct,
-       SUM(t.waits_over_12h) AS waits_over_12h,
-       CAST(100.0 * SUM(t.waits_over_12h) / SUM(t.admissions_from_ae) AS DECIMAL(5,1)) AS over_12h_pct_of_admissions,
-       CAST(100.0 * SUM(t.waits_over_12h) / SUM(t.attendances) AS DECIMAL(5,1)) AS over_12h_pct_of_attendances
-FROM report.trust_month t
-JOIN dw.dim_month m ON m.month_key = t.month_key
-WHERE MONTH(t.month_start) BETWEEN 4 AND 11
-GROUP BY m.financial_year ORDER BY m.financial_year;
-GO
+select m.financial_year,
+       cast(100 - 100.0 * sum(t.over_4h) / sum(t.attendances) as decimal(5,1)) as within_4h_pct,
+       sum(t.waits_over_12h) as waits_over_12h,
+       cast(100.0 * sum(t.waits_over_12h) / sum(t.admissions_from_ae) as decimal(5,1)) as over_12h_pct_of_admissions,
+       cast(100.0 * sum(t.waits_over_12h) / sum(t.attendances) as decimal(5,1)) as over_12h_pct_of_attendances
+from report.trust_month t
+join dw.dim_month m on m.month_key = t.month_key
+where month(t.month_start) between 4 and 11
+group by m.financial_year order by m.financial_year;
+go

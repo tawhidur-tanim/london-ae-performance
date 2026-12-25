@@ -1,23 +1,23 @@
 -- Only London trusts with a major A&E (type 1). Mergers are already adjusted for in like_for_like.
-USE LondonAE;
-GO
-CREATE OR ALTER VIEW report.london_ranking AS
-WITH london AS (
-    SELECT l.*, p.provider_name
-    FROM report.like_for_like l
-    JOIN dw.dim_provider p ON p.provider_code = l.group_code AND p.is_current = 1
-    WHERE p.region = 'LONDON' AND l.type1_attendances > 0
+use LondonAE;
+go
+create or alter view report.london_ranking as
+with london as (
+    select l.*, p.provider_name
+    from report.like_for_like l
+    join dw.dim_provider p on p.provider_code = l.group_code and p.is_current = 1
+    where p.region = 'LONDON' and l.type1_attendances > 0
 )
-SELECT month_start, group_code, provider_name, attendances, within_4h_pct,
-       RANK() OVER (PARTITION BY month_start ORDER BY within_4h_pct DESC) AS london_rank,
-       COUNT(*) OVER (PARTITION BY month_start) AS trusts,
-       within_4h_pct - LAG(within_4h_pct, 12) OVER (PARTITION BY group_code ORDER BY month_start) AS change_on_year,
-       CASE WHEN COUNT(*) OVER (PARTITION BY group_code ORDER BY month_start ROWS 11 PRECEDING) = 12
-            THEN CAST(100 - 100.0 * SUM(over_4h) OVER (PARTITION BY group_code ORDER BY month_start ROWS 11 PRECEDING)
-                           / SUM(attendances) OVER (PARTITION BY group_code ORDER BY month_start ROWS 11 PRECEDING) AS DECIMAL(5,2)) END AS last_12_months_pct
-FROM london;
-GO
-SELECT * FROM report.london_ranking WHERE month_start = (SELECT MAX(month_start) FROM report.london_ranking) ORDER BY london_rank;
+select month_start, group_code, provider_name, attendances, within_4h_pct,
+       rank() over (partition by month_start order by within_4h_pct desc) as london_rank,
+       count(*) over (partition by month_start) as trusts,
+       within_4h_pct - lag(within_4h_pct, 12) over (partition by group_code order by month_start) as change_on_year,
+       case when count(*) over (partition by group_code order by month_start rows 11 preceding) = 12
+            then cast(100 - 100.0 * sum(over_4h) over (partition by group_code order by month_start rows 11 preceding)
+                           / sum(attendances) over (partition by group_code order by month_start rows 11 preceding) as decimal(5,2)) end as last_12_months_pct
+from london;
+go
+select * from report.london_ranking where month_start = (select max(month_start) from report.london_ranking) order by london_rank;
 
-SELECT month_start, london_rank, trusts, within_4h_pct, change_on_year FROM report.london_ranking WHERE group_code = 'RAL' ORDER BY month_start;
-GO
+select month_start, london_rank, trusts, within_4h_pct, change_on_year from report.london_ranking where group_code = 'RAL' order by month_start;
+go
