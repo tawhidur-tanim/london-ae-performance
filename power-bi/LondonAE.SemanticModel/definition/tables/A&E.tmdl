@@ -11,7 +11,7 @@ table 'A&E'
 		formatString: 0.0%
 		displayFolder: Waits
 
-	/// Waits of 12 hours or more for a bed, from the decision to admit.
+	/// Waits over 12 hours for a bed, from the decision to admit.
 	measure '12-hour Waits' = SUM ( 'A&E'[Over 12 Hours] )
 		formatString: #,##0
 		displayFolder: Waits

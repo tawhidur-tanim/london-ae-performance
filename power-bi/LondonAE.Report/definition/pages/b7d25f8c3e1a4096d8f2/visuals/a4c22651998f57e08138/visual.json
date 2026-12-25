@@ -284,7 +284,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Waits of 12 hours or more for a bed'"
+                  "Value": "'Waits over 12 hours for a bed'"
                 }
               }
             },
@@ -374,7 +374,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Waits of 12 hours or more for a bed'"
+                  "Value": "'Waits over 12 hours for a bed'"
                 }
               }
             }
