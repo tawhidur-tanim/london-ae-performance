@@ -12,7 +12,7 @@ The two bar charts on the London page scroll to show all 17 trusts.
 
 ## What I found
 
-Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise. Across England the four-hour figure only went from 74.2% to 74.9%.
+Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise. Across England, with all departments counted, the four-hour figure only went from 74.2% to 74.9%.
 
 Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest of the published rates in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse. For every 100 A&E attendances, which leaves admissions out of it, these waits rose from 3.6 to 4.3.
 
@@ -22,7 +22,7 @@ In the first chart, the dashed lines show the usual range. Blue months are above
 
 ## Notes on the data
 
-The usual range comes from only twelve months and doesn't allow for winter. The Royal Free was already improving during those months, so the range is only a rough guide. That is why I compared the same months each year.
+The usual range comes from only twelve months and doesn't allow for winter. That is why I compared the same months each year. The Royal Free was also already improving during those twelve months, so the range is only a rough guide.
 
 12-hour rates are hard to compare between trusts. Imperial published zeros from June 2025 to September 2026 and Croydon did in June 2025, which look like missing data. Admissions at Barking, Havering and Redbridge halved in November 2025, which pushes its rate up.
 
