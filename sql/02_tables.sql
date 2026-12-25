@@ -44,7 +44,7 @@ CREATE TABLE dw.dim_department (
     department_name  VARCHAR(40) NOT NULL
 );
 
--- A new row each time a trust changes its name or region.
+-- New row when a trust's name or region changes.
 CREATE TABLE dw.dim_provider (
     provider_key   INT IDENTITY  NOT NULL CONSTRAINT pk_dim_provider PRIMARY KEY,
     provider_code  VARCHAR(10)   NOT NULL,
@@ -113,5 +113,5 @@ CROSS APPLY (SELECT DATEADD(MONTH, s.value, CAST('2024-04-01' AS DATE))) d(m);
 
 INSERT dw.provider_successor VALUES
 ('RAP', 'RAL', '2025-01-01'),     -- North Middlesex joined the Royal Free
-('Y02147', 'RJ2', '2025-10-01');  -- Sidcup urgent care centre. It stops reporting when Lewisham and Greenwich goes up by about the same number
+('Y02147', 'RJ2', '2025-10-01');  -- Sidcup urgent care centre, inferred from the attendances
 GO

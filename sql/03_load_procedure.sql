@@ -49,7 +49,7 @@ BEGIN
 
         DELETE staging.monthly_file WHERE org_code = 'TOTAL';
 
-        -- If the name or region changed, end the old row here. The insert below adds the new one.
+        -- Close the old row if the name or region changed.
         UPDATE p
         SET valid_to = DATEADD(DAY, -1, @month)
         FROM dw.dim_provider p

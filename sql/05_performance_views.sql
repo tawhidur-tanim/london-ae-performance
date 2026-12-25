@@ -37,7 +37,7 @@ LEFT JOIN dw.provider_successor s ON s.provider_code = t.provider_code
 CROSS APPLY (SELECT ISNULL(s.successor_code, t.provider_code)) g(group_code)
 GROUP BY t.month_start, t.month_key, g.group_code;
 GO
--- Royal Free around the merger month, published and adjusted.
+-- Royal Free either side of the merger
 SELECT l.month_start,
        CAST(100 - 100.0 * t.over_4h / t.attendances AS DECIMAL(5,1)) AS as_published,
        CAST(l.within_4h_pct AS DECIMAL(5,1)) AS like_for_like,

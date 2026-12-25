@@ -1,4 +1,3 @@
--- Stops with an error if any check fails.
 USE LondonAE;
 GO
 SET NOCOUNT ON;
@@ -29,7 +28,7 @@ IF EXISTS (
     WHERE t.a <> l.a OR t.o <> l.o OR t.w <> l.w
 ) THROW 51004, 'Like-for-like totals do not match the published totals.', 1;
 
--- Added up by hand from the October 2026 file: (28795+583+16704+181+5+177) = 46445 attendances for the Royal Free.
+-- Royal Free row in the October 2026 file: 28795+583+16704+181+5+177 = 46445
 IF (SELECT attendances FROM report.trust_month WHERE provider_code = 'RAL' AND month_key = 202610) <> 46445
     THROW 51005, 'October 2026 attendances are wrong.', 1;
 
@@ -39,7 +38,7 @@ IF NOT EXISTS (SELECT 1 FROM report.yearly_waits WHERE group_code = 'RAL' AND fi
 IF NOT EXISTS (SELECT 1 FROM report.yearly_waits WHERE group_code = 'RAL' AND financial_year = '2026/27' AND within_4h_pct = 80.3)
     THROW 51010, 'The Royal Free four-hour figure for 2026 is not 80.3.', 1;
 
--- Load a file that is already in.
+-- Loading the same file again should do nothing.
 DECLARE @files INT = (SELECT COUNT(*) FROM dw.load_file), @rows INT = (SELECT COUNT(*) FROM dw.fact_department);
 EXEC dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
 IF @files <> (SELECT COUNT(*) FROM dw.load_file) OR @rows <> (SELECT COUNT(*) FROM dw.fact_department)

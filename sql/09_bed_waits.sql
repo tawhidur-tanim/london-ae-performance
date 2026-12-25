@@ -1,4 +1,4 @@
--- April to November only. 2026 stops at November, and winter is busier, so full years wouldn't compare fairly.
+-- April to November only, because 2026 stops at November.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.yearly_waits AS
