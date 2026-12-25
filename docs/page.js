@@ -146,7 +146,7 @@ byId('reset').addEventListener('click', () => show(royalFree));
 const first = firstYear(royalFree), last = latestYear(royalFree);
 byId('lead').textContent =
   `Between April and November, ${percent(first.within_4h_pct)} of patients left within four hours in 2024 and ${percent(last.within_4h_pct)} in 2026. ` +
-  `Over the same months, waits of 12 hours or more for a bed went from ${first.waits_over_12h.toLocaleString('en-GB')} to ${last.waits_over_12h.toLocaleString('en-GB')}.`;
+  `Over the same months, waits over 12 hours for a bed went from ${first.waits_over_12h.toLocaleString('en-GB')} to ${last.waits_over_12h.toLocaleString('en-GB')}.`;
 
 drawMergerChart();
 show(royalFree);
