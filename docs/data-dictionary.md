@@ -1,6 +1,6 @@
 # Data dictionary
 
-Source columns are from NHS England's monthly A&E provider file. The figures cover all patients at a trust, not individual people.
+Source columns are from NHS England's monthly A&E provider file. Figures are trust totals.
 
 | Name here | Column in the source file | Meaning |
 |---|---|---|
@@ -9,7 +9,7 @@ Source columns are from NHS England's monthly A&E provider file. The figures cov
 | `over_4h`, `booked_over_4h` | Attendances over 4hrs | Patients who left A&E more than four hours after arriving |
 | `within_4h_pct` | Calculated | 100 minus over four hours as a percentage of attendances, all department types |
 | `waits_4_to_12h` | Patients who have waited 4-12 hs from DTA to admission | Counted from the decision to admit, not from arrival |
-| `waits_over_12h` | Patients who have waited 12+ hrs from DTA to admission | Counted from the decision to admit, not from arrival |
+| `waits_over_12h` | Patients who have waited 12+ hrs from DTA to admission | As above |
 | `emergency_admissions` | Emergency admissions via A&E | Admissions that came through A&E |
 | `other_emergency_admissions` | Other emergency admissions | Emergency admissions that didn't come through A&E |
 | `provider_code` | Org Code | Organisation code, for example `RAL` for the Royal Free |
@@ -25,8 +25,28 @@ Source columns are from NHS England's monthly A&E provider file. The figures cov
 
 ## Tables
 
-- `dw.fact_department`: one row per file, trust and department type.
-- `dw.fact_provider`: one row per file and trust, for figures not split by department.
-- `dw.dim_provider`: one row per version of a trust's name or region, with `valid_from` and `valid_to`.
-- `dw.load_file`: one row per file loaded or refused. `version` 1 is the first published file and 2 is the latest available.
-- `dw.provider_successor`: trusts and centres whose patients are now counted under another trust, and when that started.
+```mermaid
+erDiagram
+    dim_month ||--o{ load_file : "month_key"
+    load_file ||--o{ fact_department : "file_key"
+    load_file ||--o{ fact_provider : "file_key"
+    dim_month ||--o{ fact_department : "month_key"
+    dim_month ||--o{ fact_provider : "month_key"
+    dim_provider ||--o{ fact_department : "provider_key"
+    dim_provider ||--o{ fact_provider : "provider_key"
+    dim_department ||--o{ fact_department : "department_key"
+```
+
+| Table | One row for each | Holds |
+|---|---|---|
+| `dw.fact_department` | file, trust and department type | Attendances, waits over four hours, admissions from A&E |
+| `dw.fact_provider` | file and trust | Waits for a bed, which are only published for the whole trust |
+| `dw.dim_provider` | version of a trust's name or region | The dates each version applied, so an old month still shows the name used then |
+| `dw.dim_month` | month | Financial year and month name |
+| `dw.dim_department` | department type | Major A&E, single specialty, or other |
+| `dw.load_file` | file loaded or refused | `version` (1 is the first published file, 2 the latest) and why a file was refused |
+| `dw.provider_successor` | trust or centre now counted under another trust | The trust it moved to and the date. The `report` views match it on trust code |
+
+## The usual range
+
+The middle line is the average of April 2024 to March 2025. The limits are 2.66 times the average month-to-month change above and below it.
