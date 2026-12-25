@@ -14,7 +14,7 @@ You can also see the same charts on a [web page](https://tawhidur-tanim.github.i
 
 Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise.
 
-Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest rate in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse.
+Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest rate in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse. For every 100 A&E attendances, which leaves admissions out of it, these waits rose from 3.6 to 4.3.
 
 The published four-hour figure drops from 78.0% to 73.3% in January 2025. That is the month North Middlesex joined the Royal Free. With both hospitals counted before and after, it goes from 72.6% to 73.3%.
 
