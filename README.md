@@ -16,7 +16,7 @@ The bar charts scroll to show the rest of the 17 trusts.
 
 From April to November 2024, 70.9% of Royal Free patients left A&E within four hours, with North Middlesex counted throughout. In the same months of 2026 it was 80.3%, the biggest rise of the 17 London trusts with a major A&E. In the major A&E departments alone it went from 56.5% to 70.7%. England went from 74.2% to 74.9%.
 
-Over the same months, 12-hour waits for a bed went from 12,233 to 15,544. That is 28 to 29 per 100 patients admitted in 2024, 2025 and 2026. Admissions jumped from about 12% of attendances to 15% in June 2025, possibly a recording change. Per 100 attendances, the waits rose from 3.6 to 4.3.
+Over the same months, 12-hour waits for a bed went from 12,233 to 15,544. That is 28 to 29 per 100 patients admitted in 2024, 2025 and 2026. Admissions jumped from about 12% of attendances to 15% in June 2025, possibly a recording change. Per 100 attendances, the waits rose from 3.6 to 4.3. These waits count from the decision to admit, not from arrival.
 
 North Middlesex joined the Royal Free in January 2025, and the published four-hour figure drops from 78.0% to 73.3% that month. With both counted throughout it goes from 72.6% to 73.3%.
 
