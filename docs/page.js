@@ -1,4 +1,4 @@
-// Draws the page with Chart.js. The figures come from data.js, which export-dashboard.ps1 writes from SQL Server.
+// DATA comes from data.js. Run export-dashboard.ps1 to refresh it from SQL Server.
 
 const BLUE = '#257de0', ORANGE = '#d9560f', GREY = '#83888f', PALE = '#c3cad3';
 
@@ -9,8 +9,6 @@ const charts = {};
 Chart.defaults.maintainAspectRatio = false;
 Chart.defaults.animation = false;
 Chart.defaults.font.family = '"Segoe UI", system-ui, Arial, sans-serif';
-
-// ---------- Small helpers ----------
 
 const byId = id => document.getElementById(id);
 const percent = value => value.toFixed(1) + '%';
@@ -26,7 +24,7 @@ function latestYear(trust) { return trust.april_to_november.at(-1); }
 function change(trust) { return latestYear(trust).within_4h_pct - firstYear(trust).within_4h_pct; }
 function bedWaitRate(trust) { return latestYear(trust).waits_12h_per_100; }
 
-// Chart.js needs the old chart removed before a new one goes on the same canvas.
+// Chart.js throws an error if the canvas already has a chart on it.
 function drawChart(id, settings) {
   if (charts[id]) charts[id].destroy();
   charts[id] = new Chart(byId(id), settings);
@@ -44,8 +42,6 @@ function fillTable(id, headings, rows) {
     }
   }
 }
-
-// ---------- Line charts ----------
 
 function line(label, values, color, extra) {
   return { label, data: values, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, ...extra };
@@ -100,7 +96,7 @@ function drawBedWaitChart(trust) {
     { beginAtZero: true });
 }
 
-// North Middlesex joined the Royal Free in January 2025, so this chart stops in June 2025.
+// Stops in June 2025 because the two lines are the same after the January 2025 merger.
 function drawMergerChart() {
   const months = royalFree.months.filter(m => m.month <= '2025-06');
   drawLines('merger-chart', months, [
@@ -110,8 +106,6 @@ function drawMergerChart() {
 
   byId('merger-note').textContent = 'Patients who left A&E within four hours. North Middlesex joined in January 2025.';
 }
-
-// ---------- London bar charts ----------
 
 function drawLondonBars(id, selected, getValue, format, color) {
   const sorted = [...trusts].sort((a, b) => getValue(b) - getValue(a));
@@ -129,8 +123,6 @@ function drawLondonBars(id, selected, getValue, format, color) {
     }
   });
 }
-
-// ---------- The page ----------
 
 function show(trust) {
   byId('trust').value = trust.code;
