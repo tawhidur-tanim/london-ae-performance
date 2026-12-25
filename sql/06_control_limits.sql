@@ -1,4 +1,5 @@
--- XmR control chart. The limits come from the first 12 months, so later months are judged against them.
+-- XmR control chart. The limits come from the baseline months only and stay fixed after that.
+-- 2.66 is the standard XmR multiplier for the average moving range.
 USE LondonAE;
 GO
 CREATE OR ALTER FUNCTION report.control_chart (@group_code VARCHAR(10), @baseline_from DATE, @baseline_to DATE)
@@ -21,7 +22,7 @@ placed AS (
            SIGN(m.within_4h_pct - b.centre) AS side
     FROM monthly m CROSS JOIN baseline b
 ),
--- Months in a row on one side of the centre line share the same run_id.
+-- n minus the row number within a side stays the same for months in a row, so it works as a run id.
 runs AS (
     SELECT *, n - ROW_NUMBER() OVER (PARTITION BY side ORDER BY month_start) AS run_id FROM placed
 ),

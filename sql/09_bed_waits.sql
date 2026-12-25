@@ -1,5 +1,4 @@
--- Four-hour figure and 12-hour waits for a bed, April to November each year.
--- Uses the same months each year because winter is busier.
+-- April to November only. 2026 stops at November, and winter is busier, so full years wouldn't compare fairly.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.yearly_waits AS

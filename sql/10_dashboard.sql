@@ -1,4 +1,4 @@
--- The figures behind the web page and the Power BI report, so both show the same figures.
+-- The web page and the Power BI report both read from here, so their figures match.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.dashboard_trust AS
@@ -19,7 +19,7 @@ SELECT month_start, month_name, financial_year,
 FROM dw.dim_month
 WHERE month_start <= (SELECT MAX(month_start) FROM report.like_for_like);
 GO
--- Saved as a table, because working out the limits for every trust each time is slow.
+-- A table because working out the limits for every trust is slow.
 DROP TABLE IF EXISTS report.dashboard_trust_month;
 SELECT d.trust_code, l.month_start, l.attendances, l.over_4h, l.waits_over_12h, l.admissions_from_ae,
        c.centre, c.lower_limit, c.upper_limit, c.reading, r.london_rank,

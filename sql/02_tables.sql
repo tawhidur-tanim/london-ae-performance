@@ -4,8 +4,8 @@ DROP TABLE IF EXISTS dw.fact_department, dw.fact_provider, dw.provider_successor
                      dw.dim_provider, dw.dim_department, dw.dim_month;
 DROP TABLE IF EXISTS staging.monthly_file;
 GO
--- One monthly file at a time, in the column order NHS England publishes.
--- The last column is text because some files end lines with CRLF and some with LF.
+-- Same column order as the NHS England file.
+-- The last column is text because some files end lines with CRLF, which leaves a stray CR on it.
 CREATE TABLE staging.monthly_file (
     period                      VARCHAR(40)  NOT NULL,
     org_code                    VARCHAR(20)  NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE dw.dim_provider (
 );
 CREATE UNIQUE INDEX ux_provider_current ON dw.dim_provider (provider_code) WHERE valid_to = '9999-12-31';
 
--- Trusts and centres now counted under another trust. Entered by hand.
+-- Trusts and centres now counted under another trust. The files don't say this, so the rows are typed in below.
 CREATE TABLE dw.provider_successor (
     provider_code   VARCHAR(10) NOT NULL CONSTRAINT pk_successor PRIMARY KEY,
     successor_code  VARCHAR(10) NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE dw.fact_department (
     CONSTRAINT ck_over_4h CHECK (over_4h <= attendances AND booked_over_4h <= booked_attendances)
 );
 
--- The waits for a bed are only published for the whole trust, not by department type.
+-- Waits for a bed are only published for the whole trust.
 CREATE TABLE dw.fact_provider (
     file_key                    INT NOT NULL CONSTRAINT fk_prov_file REFERENCES dw.load_file,
     provider_key                INT NOT NULL CONSTRAINT fk_prov_provider REFERENCES dw.dim_provider,
@@ -113,5 +113,5 @@ CROSS APPLY (SELECT DATEADD(MONTH, s.value, CAST('2024-04-01' AS DATE))) d(m);
 
 INSERT dw.provider_successor VALUES
 ('RAP', 'RAL', '2025-01-01'),     -- North Middlesex joined the Royal Free
-('Y02147', 'RJ2', '2025-10-01');  -- Sidcup urgent care centre. It stops reporting as Lewisham and Greenwich gains the same number of patients
+('Y02147', 'RJ2', '2025-10-01');  -- Sidcup urgent care centre. It stops reporting when Lewisham and Greenwich goes up by about the same number
 GO

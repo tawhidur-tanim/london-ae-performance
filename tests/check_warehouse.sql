@@ -6,12 +6,11 @@ SET NOCOUNT ON;
 IF EXISTS (SELECT 1 FROM dw.load_file WHERE status = 'rejected')
     THROW 51000, 'A monthly file was rejected. See dw.load_file.', 1;
 
--- Every month from the first to the last has a file.
 IF (SELECT COUNT(DISTINCT month_key) FROM dw.load_file)
    <> (SELECT DATEDIFF(MONTH, MIN(m.month_start), MAX(m.month_start)) + 1 FROM dw.load_file l JOIN dw.dim_month m ON m.month_key = l.month_key)
     THROW 51001, 'A month is missing.', 1;
 
--- Provider history: no gaps or overlaps, one current row each.
+-- Each row should end the day before the next one starts.
 IF EXISTS (
     SELECT 1 FROM (
         SELECT valid_to, LEAD(valid_from) OVER (PARTITION BY provider_code ORDER BY valid_from) AS next_from FROM dw.dim_provider
@@ -21,7 +20,7 @@ IF EXISTS (
 IF EXISTS (SELECT provider_code FROM dw.dim_provider GROUP BY provider_code HAVING SUM(is_current) <> 1)
     THROW 51003, 'A provider does not have exactly one current row.', 1;
 
--- Counting North Middlesex and Sidcup under their new trusts must not change the monthly totals.
+-- Moving North Middlesex and Sidcup under other trusts shouldn't change the monthly totals.
 IF EXISTS (
     SELECT 1
     FROM (SELECT month_key, SUM(attendances) a, SUM(over_4h) o, SUM(waits_over_12h) w FROM report.trust_month GROUP BY month_key) t
@@ -30,17 +29,17 @@ IF EXISTS (
     WHERE t.a <> l.a OR t.o <> l.o OR t.w <> l.w
 ) THROW 51004, 'Like-for-like totals do not match the published totals.', 1;
 
--- Worked by hand from the October 2026 file: (28795+583+16704+181+5+177) = 46445 attendances for the Royal Free.
+-- Added up by hand from the October 2026 file: (28795+583+16704+181+5+177) = 46445 attendances for the Royal Free.
 IF (SELECT attendances FROM report.trust_month WHERE provider_code = 'RAL' AND month_key = 202610) <> 46445
     THROW 51005, 'October 2026 attendances are wrong.', 1;
 
--- Loading a file twice changes nothing.
+-- Load a file that is already in.
 DECLARE @files INT = (SELECT COUNT(*) FROM dw.load_file), @rows INT = (SELECT COUNT(*) FROM dw.fact_department);
 EXEC dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
 IF @files <> (SELECT COUNT(*) FROM dw.load_file) OR @rows <> (SELECT COUNT(*) FROM dw.fact_department)
     THROW 51006, 'Loading the same file twice added rows.', 1;
 
--- A file that doesn't match its own total row is refused, and leaves nothing behind.
+-- This file has a wrong total row. It should be refused and leave no rows behind.
 DECLARE @providers INT = (SELECT COUNT(*) FROM dw.dim_provider);
 EXEC dw.load_month '2027-01-01', 1, '$(DataFolder)/../tests/files/wrong-total.csv';
 IF NOT EXISTS (SELECT 1 FROM dw.load_file WHERE month_key = 202701 AND status = 'rejected' AND message LIKE 'attendances add up to%')

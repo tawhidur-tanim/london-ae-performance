@@ -25,7 +25,7 @@ JOIN dw.fact_provider b ON b.file_key = d.file_key AND b.provider_key = d.provid
 JOIN dw.dim_provider p ON p.provider_key = d.provider_key
 JOIN dw.dim_month m ON m.month_key = d.month_key;
 GO
--- Same figures, with a trust that later merged counted under the trust it joined.
+-- Same figures, but a trust that merged later is counted under the one it joined from the start.
 CREATE OR ALTER VIEW report.like_for_like AS
 SELECT t.month_start, t.month_key, g.group_code,
        SUM(t.attendances) AS attendances, SUM(t.over_4h) AS over_4h,
@@ -37,7 +37,7 @@ LEFT JOIN dw.provider_successor s ON s.provider_code = t.provider_code
 CROSS APPLY (SELECT ISNULL(s.successor_code, t.provider_code)) g(group_code)
 GROUP BY t.month_start, t.month_key, g.group_code;
 GO
--- What the merger does to the published trend.
+-- Royal Free around the merger month, published and adjusted.
 SELECT l.month_start,
        CAST(100 - 100.0 * t.over_4h / t.attendances AS DECIMAL(5,1)) AS as_published,
        CAST(l.within_4h_pct AS DECIMAL(5,1)) AS like_for_like,

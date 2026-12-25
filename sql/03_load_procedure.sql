@@ -21,7 +21,7 @@ BEGIN
         SET org_code = UPPER(TRIM(org_code)), org_name = TRIM(org_name), parent_org = TRIM(parent_org),
             other_emergency_admissions = REPLACE(other_emergency_admissions, CHAR(13), '');
 
-        -- Check the file against its own total row before loading it.
+        -- The file has its own TOTAL row, so check the trusts add up to it.
         WITH total AS (SELECT * FROM staging.monthly_file WHERE org_code = 'TOTAL'),
         trusts AS (
             SELECT COUNT(*) AS row_count, COUNT(DISTINCT org_code) AS codes, MIN(period) AS first_period, MAX(period) AS last_period,
@@ -49,7 +49,7 @@ BEGIN
 
         DELETE staging.monthly_file WHERE org_code = 'TOTAL';
 
-        -- Close the current row where the name or region changed, then add the new one.
+        -- If the name or region changed, end the old row here. The insert below adds the new one.
         UPDATE p
         SET valid_to = DATEADD(DAY, -1, @month)
         FROM dw.dim_provider p
@@ -86,7 +86,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0 ROLLBACK;
-        -- Logged after the rollback, so a rejected file still leaves a record.
+        -- Has to come after the rollback or the log row would be lost too.
         INSERT dw.load_file (month_key, version, file_path, status, message)
         VALUES (@month_key, @version, @path, 'rejected', ERROR_MESSAGE());
     END CATCH

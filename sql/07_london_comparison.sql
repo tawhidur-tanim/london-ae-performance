@@ -1,4 +1,4 @@
--- London trusts with a major A&E, like for like.
+-- Only London trusts with a major A&E (type 1). Mergers are already adjusted for in like_for_like.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.london_ranking AS

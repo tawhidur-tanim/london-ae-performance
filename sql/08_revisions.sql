@@ -1,4 +1,4 @@
--- What changed between the first published figures and the latest ones.
+-- Trust months where the latest file differs from the first published one.
 USE LondonAE;
 GO
 CREATE OR ALTER VIEW report.revisions AS
