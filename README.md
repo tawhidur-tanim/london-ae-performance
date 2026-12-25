@@ -1,6 +1,8 @@
 # London A&E performance
 
-This Power BI report looks at whether A&E waiting times at the Royal Free are improving. It uses 32 months of published NHS England figures, which I loaded into a SQL Server database.
+This Power BI report looks at whether A&E waiting times at the Royal Free are improving. It uses 32 months of published NHS England figures, which I loaded into a SQL Server database. The short answer is that four-hour waits are improving, but 12-hour waits for a bed are not.
+
+**[See the charts in your browser](https://tawhidur-tanim.github.io/london-ae-performance/)**, no Power BI needed.
 
 ![Power BI page on the Royal Free's four-hour and 12-hour waits](docs/power-bi-royal-free.jpg)
 
@@ -8,13 +10,11 @@ This Power BI report looks at whether A&E waiting times at the Royal Free are im
 
 The two bar charts on the London page scroll to show all 17 trusts.
 
-You can also see the same charts on a [web page](https://tawhidur-tanim.github.io/london-ae-performance/) if you don't have Power BI.
-
 ## What I found
 
-Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise.
+Four-hour waits have improved. From April to November 2024, 70.9% of patients left A&E within four hours. In the same months of 2026 it was 80.3%. That is the biggest rise of the 17 London trusts with a major A&E. Counting only the major A&E departments, without the urgent care centres, it went from 56.5% to 70.7%, which is also the biggest rise. Across England the four-hour figure only went from 74.2% to 74.9%.
 
-Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest rate in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse. For every 100 A&E attendances, which leaves admissions out of it, these waits rose from 3.6 to 4.3.
+Waits of 12 hours or more for a bed have not improved. There were 12,233 from April to November 2024 and 15,544 in the same months of 2026. For every 100 patients admitted, that is about 28 to 29 in each of the three years, the fourth highest of the published rates in London in 2026. Admissions at the Royal Free jumped in June 2025, from about 12% of A&E attendances to 15%. If that was a change in recording, the 12-hour rate has actually got worse. For every 100 A&E attendances, which leaves admissions out of it, these waits rose from 3.6 to 4.3.
 
 The published four-hour figure drops from 78.0% to 73.3% in January 2025. That is the month North Middlesex joined the Royal Free. With both hospitals counted before and after, it goes from 72.6% to 73.3%.
 
@@ -22,7 +22,7 @@ In the first chart, the dashed lines show the usual range. Blue months are above
 
 ## Notes on the data
 
-The usual range comes from only twelve months and doesn't allow for winter. That is why I compared the same months each year.
+The usual range comes from only twelve months and doesn't allow for winter. The Royal Free was already improving during those months, so the range is only a rough guide. That is why I compared the same months each year.
 
 12-hour rates are hard to compare between trusts. Imperial published zeros from June 2025 to September 2026 and Croydon did in June 2025, which look like missing data. Admissions at Barking, Havering and Redbridge halved in November 2025, which pushes its rate up.
 
