@@ -9,7 +9,7 @@ with london as (
     where p.region = 'LONDON' and l.type1_attendances > 0
 )
 select month_start, group_code, provider_name, attendances, within_4h_pct,
-       rank() over (partition by month_start order by within_4h_pct desc) as london_rank,
+       rank() over (partition by month_start order by 1.0 * over_4h / attendances) as london_rank,
        count(*) over (partition by month_start) as trusts,
        within_4h_pct - lag(within_4h_pct, 12) over (partition by group_code order by month_start) as change_on_year,
        case when count(*) over (partition by group_code order by month_start rows 11 preceding) = 12

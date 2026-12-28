@@ -38,6 +38,11 @@ if not exists (select 1 from report.yearly_waits where group_code = 'RAL' and fi
 if not exists (select 1 from report.yearly_waits where group_code = 'RAL' and financial_year = '2026/27' and within_4h_pct = 80.3)
     throw 51010, 'The Royal Free four-hour figure for 2026 is not 80.3.', 1;
 
+-- These two are level at two decimals, so the order has to come from the full figures.
+if not exists (select 1 from report.london_ranking where group_code = 'RYJ' and month_start = '2026-02-01' and london_rank = 5)
+   or not exists (select 1 from report.london_ranking where group_code = 'RAL' and month_start = '2026-02-01' and london_rank = 6)
+    throw 51013, 'The February 2026 London ranks are wrong.', 1;
+
 -- Loading the same file again should do nothing.
 declare @files int = (select count(*) from dw.load_file), @rows int = (select count(*) from dw.fact_department);
 exec dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
