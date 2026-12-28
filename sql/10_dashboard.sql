@@ -51,7 +51,8 @@ begin
                         select c.financial_year as year, sum(m.attendances) as attendances,
                                cast(100 - 100.0 * sum(m.over_4h) / sum(m.attendances) as decimal(7,4)) as within_4h_pct,
                                sum(m.waits_over_12h) as waits_over_12h,
-                               cast(100.0 * sum(m.waits_over_12h) / nullif(sum(m.admissions_from_ae), 0) as decimal(7,4)) as waits_12h_per_100
+                               cast(100.0 * sum(m.waits_over_12h)
+                                    / nullif(sum(m.admissions_from_ae), 0) as decimal(7,4)) as waits_12h_per_100
                         from report.dashboard_trust_month m
                         join report.dashboard_calendar c on c.month_start = m.month_start and c.is_april_to_november = 1
                         where m.trust_code = d.trust_code

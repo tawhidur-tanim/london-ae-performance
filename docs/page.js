@@ -117,7 +117,10 @@ function drawLondonBars(id, selected, getValue, format, color) {
     },
     options: {
       indexAxis: 'y',
-      scales: { x: { ticks: { display: false }, grid: { display: false } }, y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: window.innerWidth < 500 ? 10 : 12 } } } },
+      scales: {
+        x: { ticks: { display: false }, grid: { display: false } },
+        y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: window.innerWidth < 500 ? 10 : 12 } } }
+      },
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
       onClick: (event, bars) => { if (bars.length) show(sorted[bars[0].index]); }
     }
@@ -144,9 +147,11 @@ byId('trust').addEventListener('change', event => show(trusts.find(trust => trus
 byId('reset').addEventListener('click', () => show(royalFree));
 
 const first = firstYear(royalFree), last = latestYear(royalFree);
+const count = value => value.toLocaleString('en-GB');
 byId('lead').textContent =
-  `Between April and November, ${percent(first.within_4h_pct)} of patients left within four hours in 2024 and ${percent(last.within_4h_pct)} in 2026. ` +
-  `Over the same months, waits over 12 hours for a bed went from ${first.waits_over_12h.toLocaleString('en-GB')} to ${last.waits_over_12h.toLocaleString('en-GB')}.`;
+  `Between April and November, ${percent(first.within_4h_pct)} of patients left within four hours in 2024 ` +
+  `and ${percent(last.within_4h_pct)} in 2026. Over the same months, waits over 12 hours for a bed ` +
+  `went from ${count(first.waits_over_12h)} to ${count(last.waits_over_12h)}.`;
 
 drawMergerChart();
 show(royalFree);

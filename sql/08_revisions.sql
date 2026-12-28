@@ -15,7 +15,8 @@ with both_versions as (
 select a.month_start, a.provider_code, a.provider_name,
        a.attendances as attendances_first, b.attendances as attendances_latest,
        a.over_4h as over_4h_first, b.over_4h as over_4h_latest,
-       cast(100.0 * a.over_4h / nullif(a.attendances, 0) - 100.0 * b.over_4h / nullif(b.attendances, 0) as decimal(6,2)) as change_in_pct_points
+       cast(100.0 * a.over_4h / nullif(a.attendances, 0)
+          - 100.0 * b.over_4h / nullif(b.attendances, 0) as decimal(6,2)) as change_in_pct_points
 from both_versions a
 join both_versions b on b.month_start = a.month_start and b.provider_code = a.provider_code and b.version = 2
 where a.version = 1 and (a.attendances <> b.attendances or a.over_4h <> b.over_4h);

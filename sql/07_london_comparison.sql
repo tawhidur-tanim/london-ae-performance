@@ -14,7 +14,9 @@ select month_start, group_code, provider_name, attendances, within_4h_pct,
        within_4h_pct - lag(within_4h_pct, 12) over (partition by group_code order by month_start) as change_on_year
 from london;
 go
-select * from report.london_ranking where month_start = (select max(month_start) from report.london_ranking) order by london_rank;
+select * from report.london_ranking
+where month_start = (select max(month_start) from report.london_ranking) order by london_rank;
 
-select month_start, london_rank, trusts, within_4h_pct, change_on_year from report.london_ranking where group_code = 'RAL' order by month_start;
+select month_start, london_rank, trusts, within_4h_pct, change_on_year
+from report.london_ranking where group_code = 'RAL' order by month_start;
 go
