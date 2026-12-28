@@ -2,12 +2,23 @@ use LondonAE;
 go
 set nocount on;
 
+if not exists (select 1 from dw.load_file where status = 'loaded')
+    throw 51011, 'No files were loaded. Can SQL Server read the data folder?', 1;
+
 if exists (select 1 from dw.load_file where status = 'rejected')
     throw 51000, 'A monthly file was rejected. See dw.load_file.', 1;
 
-if (select count(distinct month_key) from dw.load_file)
-   <> (select datediff(month, min(m.month_start), max(m.month_start)) + 1 from dw.load_file l join dw.dim_month m on m.month_key = l.month_key)
+-- Every month needs a latest file. Only some have a first published one.
+if (select count(*) from dw.load_file where version = 2)
+   <> (select datediff(month, '2024-04-01', max(m.month_start)) + 1
+       from dw.load_file l join dw.dim_month m on m.month_key = l.month_key)
     throw 51001, 'A month is missing.', 1;
+
+if exists (
+    select 1 from dw.load_file l
+    where l.rows_loaded <> (select count(*) from dw.fact_provider f where f.file_key = l.file_key)
+       or l.rows_loaded * 3 <> (select count(*) from dw.fact_department f where f.file_key = l.file_key)
+) throw 51012, 'Some trusts in a file were not loaded.', 1;
 
 -- Each row should end the day before the next one starts.
 if exists (
