@@ -45,7 +45,7 @@ if not exists (select 1 from report.london_ranking where group_code = 'RYJ' and 
 
 -- Loading the same file again should do nothing.
 declare @files int = (select count(*) from dw.load_file), @rows int = (select count(*) from dw.fact_department);
-exec dw.load_month '2026-10-01', 2, '$(DataFolder)/latest/2026-10.csv';
+exec dw.load_month '2026-10-01', 2, N'$(DataFolder)/latest/2026-10.csv';
 if @files <> (select count(*) from dw.load_file) or @rows <> (select count(*) from dw.fact_department)
     throw 51006, 'Loading the same file twice added rows.', 1;
 

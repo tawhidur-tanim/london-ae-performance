@@ -4,10 +4,10 @@ set nocount on;
 declare @month date, @version tinyint, @path nvarchar(400);
 
 declare files cursor local fast_forward for
-select m.month_start, v.version, concat('$(DataFolder)/', v.folder, '/', format(m.month_start, 'yyyy-MM'), '.csv')
+select m.month_start, v.version, concat(N'$(DataFolder)/', v.folder, '/', format(m.month_start, 'yyyy-MM'), '.csv')
 from dw.dim_month m
 cross join (values (1, 'first-published'), (2, 'latest')) v (version, folder)
-cross apply sys.dm_os_file_exists(concat('$(DataFolder)/', v.folder, '/', format(m.month_start, 'yyyy-MM'), '.csv')) f
+cross apply sys.dm_os_file_exists(concat(N'$(DataFolder)/', v.folder, '/', format(m.month_start, 'yyyy-MM'), '.csv')) f
 where f.file_exists = 1
 order by m.month_start, v.version;
 
