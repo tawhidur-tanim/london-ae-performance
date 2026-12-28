@@ -36,7 +36,6 @@ begin
     set nocount on;
     declare @json nvarchar(max) = (
         select
-            (select convert(char(7), max(month_start), 126) from report.dashboard_calendar) as latest_month,
             json_query((
                 select d.trust_code as code, d.trust as name,
                     json_query((

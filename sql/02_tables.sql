@@ -35,8 +35,7 @@ create table dw.dim_month (
     month_key       int          not null constraint pk_dim_month primary key,  -- yyyymm
     month_start     date         not null constraint uq_dim_month unique,
     month_name      varchar(8)   not null,
-    financial_year  char(7)      not null,
-    days_in_month   tinyint      not null
+    financial_year  char(7)      not null
 );
 
 create table dw.dim_department (
@@ -106,8 +105,7 @@ insert dw.dim_department values (1, 'Type 1 (major A&E)'), (2, 'Type 2 (single s
 
 insert dw.dim_month
 select year(m) * 100 + month(m), m, format(m, 'MMM yyyy', 'en-GB'),
-       concat(year(dateadd(month, -3, m)), '/', right(year(dateadd(month, 9, m)), 2)),
-       day(eomonth(m))
+       concat(year(dateadd(month, -3, m)), '/', right(year(dateadd(month, 9, m)), 2))
 from (select top (48) row_number() over (order by object_id) - 1 as value from sys.all_objects) s
 cross apply (select dateadd(month, s.value, cast('2024-04-01' as date))) d(m);
 
