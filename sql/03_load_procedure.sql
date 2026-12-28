@@ -22,28 +22,32 @@ begin
             other_emergency_admissions = replace(other_emergency_admissions, char(13), '');
 
         -- The file has its own TOTAL row, so check the trusts add up to it.
-        with total as (select * from staging.monthly_file where org_code = 'TOTAL'),
-        trusts as (
-            select count(*) as row_count, count(distinct org_code) as codes, min(period) as first_period, max(period) as last_period,
-                   sum(attendances_type1 + attendances_type2 + attendances_other + booked_type1 + booked_type2 + booked_other) as attendances,
-                   sum(over_4h_type1 + over_4h_type2 + over_4h_other + booked_over_4h_type1 + booked_over_4h_type2 + booked_over_4h_other) as over_4h,
+        set @problem = 'no trusts in the file';
+        with sums as (
+            select iif(org_code = 'TOTAL', 1, 0) as is_total, count(*) as row_count, count(distinct org_code) as codes,
+                   min(period) as first_period, max(period) as last_period,
+                   sum(attendances_type1 + attendances_type2 + attendances_other
+                     + booked_type1 + booked_type2 + booked_other) as attendances,
+                   sum(over_4h_type1 + over_4h_type2 + over_4h_other
+                     + booked_over_4h_type1 + booked_over_4h_type2 + booked_over_4h_other) as over_4h,
                    sum(waits_4_to_12h) as waits_4_to_12h, sum(waits_over_12h) as waits_over_12h,
-                   sum(admissions_type1 + admissions_type2 + admissions_other + cast(other_emergency_admissions as int)) as admissions
-            from staging.monthly_file where org_code <> 'TOTAL'
+                   sum(admissions_type1 + admissions_type2 + admissions_other
+                     + cast(other_emergency_admissions as int)) as admissions
+            from staging.monthly_file
+            group by iif(org_code = 'TOTAL', 1, 0)
         )
         select @problem = concat_ws('; ',
-            case when (select count(*) from total) <> 1 then 'no single TOTAL row' end,
+            case when isnull(t.row_count, 0) <> 1 then 'no single TOTAL row' end,
             case when s.row_count <> s.codes then 'same trust listed twice' end,
             case when s.first_period <> s.last_period
                    or s.first_period <> upper(format(@month, '"MSitAE-"MMMM-yyyy', 'en-GB')) then 'wrong month: ' + s.first_period end,
-            case when s.attendances <> t.attendances_type1 + t.attendances_type2 + t.attendances_other + t.booked_type1 + t.booked_type2 + t.booked_other
-                 then concat('attendances add up to ', s.attendances, ', not the total row') end,
-            case when s.over_4h <> t.over_4h_type1 + t.over_4h_type2 + t.over_4h_other + t.booked_over_4h_type1 + t.booked_over_4h_type2 + t.booked_over_4h_other
-                 then concat('waits over 4 hours add up to ', s.over_4h, ', not the total row') end,
-            case when s.waits_4_to_12h <> t.waits_4_to_12h or s.waits_over_12h <> t.waits_over_12h then 'waits for a bed do not match the total row' end,
-            case when s.admissions <> t.admissions_type1 + t.admissions_type2 + t.admissions_other + cast(t.other_emergency_admissions as int)
-                 then 'admissions do not match the total row' end)
-        from trusts s left join total t on 1 = 1;
+            case when s.attendances <> t.attendances then concat('attendances add up to ', s.attendances, ', not the total row') end,
+            case when s.over_4h <> t.over_4h then concat('waits over 4 hours add up to ', s.over_4h, ', not the total row') end,
+            case when s.waits_4_to_12h <> t.waits_4_to_12h or s.waits_over_12h <> t.waits_over_12h
+                 then 'waits for a bed do not match the total row' end,
+            case when s.admissions <> t.admissions then 'admissions do not match the total row' end)
+        from sums s left join sums t on t.is_total = 1
+        where s.is_total = 0;
 
         if @problem <> '' throw 50001, @problem, 1;
 
