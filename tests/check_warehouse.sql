@@ -51,12 +51,12 @@ if @files <> (select count(*) from dw.load_file) or @rows <> (select count(*) fr
 
 -- This file has a wrong total row. It should be refused and leave no rows behind.
 declare @providers int = (select count(*) from dw.dim_provider);
-exec dw.load_month '2027-01-01', 1, '$(DataFolder)/../tests/files/wrong-total.csv';
-if not exists (select 1 from dw.load_file where month_key = 202701 and status = 'rejected' and message like 'attendances add up to%')
+exec dw.load_month '2028-03-01', 1, '$(DataFolder)/../tests/files/wrong-total.csv';
+if not exists (select 1 from dw.load_file where month_key = 202803 and status = 'rejected' and message like 'attendances add up to%')
     throw 51007, 'The broken file was not refused.', 1;
 if @rows <> (select count(*) from dw.fact_department) or @providers <> (select count(*) from dw.dim_provider)
     throw 51008, 'The refused file left rows behind.', 1;
-delete dw.load_file where month_key = 202701;
+delete dw.load_file where month_key = 202803;
 
 print 'All checks passed.';
 go
