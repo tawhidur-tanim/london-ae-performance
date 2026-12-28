@@ -16,7 +16,7 @@ const signed = value => (value > 0 ? '+' : '') + value.toFixed(1);
 
 // '2024-04' becomes 'Apr 2024'
 function monthName(month) {
-  return new Date(month + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  return new Date(month + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 function firstYear(trust) { return trust.april_to_november[0]; }
