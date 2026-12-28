@@ -49,14 +49,18 @@ exec dw.load_month '2026-10-01', 2, N'$(DataFolder)/latest/2026-10.csv';
 if @files <> (select count(*) from dw.load_file) or @rows <> (select count(*) from dw.fact_department)
     throw 51006, 'Loading the same file twice added rows.', 1;
 
--- This file has a wrong total row. It should be refused and leave no rows behind.
+-- These should all be refused and leave no rows behind: a wrong total, a wrong month and a trust listed twice.
 declare @providers int = (select count(*) from dw.dim_provider);
-exec dw.load_month '2028-03-01', 1, '$(DataFolder)/../tests/files/wrong-total.csv';
-if not exists (select 1 from dw.load_file where month_key = 202803 and status = 'rejected' and message like 'attendances add up to%')
-    throw 51007, 'The broken file was not refused.', 1;
+exec dw.load_month '2028-03-01', 1, N'$(DataFolder)/../tests/files/wrong-total.csv';
+exec dw.load_month '2028-02-01', 1, N'$(DataFolder)/../tests/files/wrong-total.csv';
+exec dw.load_month '2028-03-01', 2, N'$(DataFolder)/../tests/files/listed-twice.csv';
+if not exists (select 1 from dw.load_file where month_key = 202803 and version = 1 and message like 'attendances add up to%')
+   or not exists (select 1 from dw.load_file where month_key = 202802 and message like 'wrong month%')
+   or not exists (select 1 from dw.load_file where month_key = 202803 and version = 2 and message like 'same trust listed twice%')
+    throw 51007, 'A broken file was not refused.', 1;
 if @rows <> (select count(*) from dw.fact_department) or @providers <> (select count(*) from dw.dim_provider)
-    throw 51008, 'The refused file left rows behind.', 1;
-delete dw.load_file where month_key = 202803;
+    throw 51008, 'A refused file left rows behind.', 1;
+delete dw.load_file where status = 'rejected';
 
 print 'All checks passed.';
 go

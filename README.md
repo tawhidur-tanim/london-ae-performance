@@ -46,7 +46,7 @@ Each CSV goes into a staging table and is checked against its own total row. Fil
 
 `London Trust` in the Power BI model isn't linked to anything, so the London charts still show every trust when you pick one.
 
-`tests/check_warehouse.sql` runs last. It checks the load, the merger totals and the 70.9% and 80.3% above, and tries to load a broken file.
+`tests/check_warehouse.sql` runs last. It checks the load, the merger totals and the 70.9% and 80.3% above, and tries to load some broken files.
 
 ## Source
 
