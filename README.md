@@ -36,7 +36,7 @@ Needs `sqlcmd` and SQL Server 2019 or later, which must be able to read the proj
 powershell -ExecutionPolicy Bypass -File run-all.ps1
 ```
 
-It uses `localhost` and your Windows login. Add `-Server <name>` for another server.
+It uses `localhost` and your Windows login. Add `-Server <name>` for another server, but only one you trust, because the scripts don't check its certificate.
 
 Then open `power-bi/LondonAE.pbip` in Power BI Desktop, refresh and choose Windows sign-in. The server name is under Transform data > Edit parameters.
 
